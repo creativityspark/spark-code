@@ -57,6 +57,9 @@ export function createRunCSharpLifecycle(onChange: (state: RunState) => void) {
         })
       }
     } catch (error) {
+      if (!(error instanceof Error && error.message === 'TIMEOUT')) {
+        console.error('RunCSharp API request failed.', error)
+      }
       update({
         status: 'failure',
         pending,
