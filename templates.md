@@ -120,6 +120,8 @@ invariant culture.
 {{ createdon | date: 'MMMM dd, yyyy' }}
 {{ createdon | date_add_days: -2.5 | date: 'g' }}
 {{ createdon | date_add_months: 1 }}
+{{ now | date_from_utc: 'Romance Standard Time' }}
+{{ createdon | date_from_utc: 'Romance Standard Time' | date: 'yyyy-MM-dd HH:mm:ss' }}
 {{ createdon | date_to_iso8601 }}
 {{ createdon | date_to_rfc822 }}
 ```
@@ -135,11 +137,73 @@ The supported filters are:
 | `date_add_months` | Adds a whole number of months. |
 | `date_add_seconds` | Adds whole or fractional seconds. |
 | `date_add_years` | Adds a whole number of years. |
+| `date_from_utc` | Converts an instant to a Windows time zone using the host's daylight-saving rules; returns a date value retaining the destination offset for chaining. |
 | `date_to_iso8601` | Formats the value as ISO 8601 in UTC, for example `2024-01-15T12:30:00Z`. |
 | `date_to_rfc822` | Formats the value as RFC 822 in UTC, for example `Mon, 07 May 2018 07:20:46 Z`. |
 
 The ISO 8601 and RFC 822 output examples match the formats shown in the
 [Microsoft Learn date-filter reference](https://learn.microsoft.com/en-us/power-pages/configure/liquid/liquid-filters#date-filters).
+
+### Converting UTC to a time zone
+
+Use the colon syntax `date_from_utc: 'Windows time-zone ID'`. The filter
+uses the built-in .NET Framework 4.6.2 `System.TimeZoneInfo` APIs,
+`FindSystemTimeZoneById` and `ConvertTimeFromUtc`, not fixed offsets.
+`now` remains UTC; conversion happens only when the filter is applied.
+The filter is available in all three rendering APIs, including rendered
+web-resource front matter.
+
+Pass a **Windows time-zone ID**, for example:
+
+| ID | Example location / purpose |
+|---|---|
+| `Romance Standard Time` | Madrid |
+| `GMT Standard Time` | London |
+| `UTC` | Coordinated Universal Time |
+
+See the official
+[TimeZoneInfo.FindSystemTimeZoneById (.NET Framework 4.6.2) reference](https://learn.microsoft.com/en-us/dotnet/api/system.timezoneinfo.findsystemtimezonebyid?view=netframework-4.6.2)
+for lookup rules and exceptions. Choose IDs from the **Timezone** column
+in Microsoft's [Windows time-zone ID reference](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/default-time-zones#time-zones).
+Available IDs depend on the host's installed time-zone data;
+`TimeZoneInfo.GetSystemTimeZones()` lists the available zones. Pass their
+`Id` values, not display names or UTC offsets. IANA IDs are not supported
+natively by Windows .NET Framework 4.6.2; no IANA-to-Windows mapping is
+provided.
+
+Deterministic UTC-to-Madrid examples:
+
+```liquid
+{{ '2024-01-15T12:30:00Z' | date_from_utc: 'Romance Standard Time' | date: 'yyyy-MM-dd HH:mm:ss' }}
+{{ '2024-07-15T12:30:00Z' | date_from_utc: 'Romance Standard Time' | date: 'yyyy-MM-dd HH:mm:ss' }}
+```
+
+Output:
+
+```text
+2024-01-15 13:30:00
+2024-07-15 14:30:00
+```
+
+The destination zone's daylight-saving rules apply. With the format
+`yyyy-MM-dd HH:mm:ss zzz`, Madrid's 2024 transitions produce:
+
+| UTC input | Madrid output |
+|---|---|
+| `2024-03-31T00:30:00Z` | `2024-03-31 01:30:00 +01:00` |
+| `2024-03-31T01:30:00Z` | `2024-03-31 03:30:00 +02:00` |
+| `2024-10-27T00:30:00Z` | `2024-10-27 02:30:00 +02:00` |
+| `2024-10-27T01:30:00Z` | `2024-10-27 02:30:00 +01:00` |
+
+Existing supported inputs (`DateTime`, `DateTimeOffset`, and date strings)
+are accepted. Values without a zone are interpreted as UTC; offset-bearing
+values retain their original instant. Chaining into `date` displays the
+destination local time and offset, while `date_to_iso8601` and
+`date_to_rfc822` still serialize the original instant in UTC.
+
+A missing or blank time-zone argument, an invalid or unavailable zone, or
+an invalid date causes rendering to fail. There is no fallback to UTC or
+another zone.
 
 ## Base64 filters
 

@@ -26,6 +26,7 @@ namespace SparkCode.Templates
             options.Filters.AddFilter("date_add_months", AddMonths);
             options.Filters.AddFilter("date_add_seconds", AddSeconds);
             options.Filters.AddFilter("date_add_years", AddYears);
+            options.Filters.AddFilter("date_from_utc", FromUtc);
             options.Filters.AddFilter("date_to_iso8601", FormatIso8601);
             options.Filters.AddFilter("date_to_rfc822", FormatRfc822);
             options.Filters.AddFilter("base64_encode", Base64Encode);
@@ -110,6 +111,26 @@ namespace SparkCode.Templates
         {
             var years = GetWholeNumber(arguments);
             return AddDate(input, value => value.AddYears(years), context);
+        }
+
+        private static ValueTask<FluidValue> FromUtc(
+            FluidValue input,
+            FilterArguments arguments,
+            TemplateContext context)
+        {
+            var timeZoneId = arguments.At(0).ToStringValue();
+            if (string.IsNullOrWhiteSpace(timeZoneId))
+            {
+                throw new FormatException("date_from_utc requires a Windows time-zone ID.");
+            }
+
+            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+            var utcDate = GetDateTime(input).UtcDateTime;
+            var localDate = TimeZoneInfo.ConvertTimeFromUtc(utcDate, timeZone);
+            var date = new DateTimeOffset(
+                DateTime.SpecifyKind(localDate, DateTimeKind.Unspecified),
+                timeZone.GetUtcOffset(utcDate));
+            return new ValueTask<FluidValue>(FluidValue.Create(date, context.Options));
         }
 
         private static ValueTask<FluidValue> FormatIso8601(
