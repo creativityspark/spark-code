@@ -19,6 +19,15 @@ namespace SparkCode.Templates
         internal static TemplateOptions CreateTemplateOptions()
         {
             var options = new TemplateOptions();
+            options.ValueConverters.Add(value =>
+            {
+                if (value is DateTime dateTime && dateTime.Kind == DateTimeKind.Unspecified)
+                {
+                    return new DateTimeOffset(dateTime, TimeSpan.Zero);
+                }
+
+                return null;
+            });
             options.Filters.AddFilter("date", FormatDate);
             options.Filters.AddFilter("date_add_days", AddDays);
             options.Filters.AddFilter("date_add_hours", AddHours);

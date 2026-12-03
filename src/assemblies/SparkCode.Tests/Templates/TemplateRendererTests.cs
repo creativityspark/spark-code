@@ -421,6 +421,20 @@ namespace SparkCode.Tests.Templates
         }
 
         [Fact]
+        public void Render_WithUnspecifiedDateTime_DateFiltersUseUtc()
+        {
+            var model = new ExpandoObject();
+            ((IDictionary<string, object>)model)["started"] = new DateTime(2024, 1, 15, 12, 30, 0);
+
+            var result = TemplateRenderer.Render(
+                "{{ started | date: 'yyyy-MM-dd HH:mm:ss zzz' }}|" +
+                "{{ started | date_add_hours: 1 | date_to_iso8601 }}",
+                model);
+
+            Assert.Equal("2024-01-15 12:30:00 +00:00|2024-01-15T13:30:00Z", result);
+        }
+
+        [Fact]
         public void Render_WithDateFromUtc_ChainsWithDateArithmetic()
         {
             var result = TemplateRenderer.Render(
