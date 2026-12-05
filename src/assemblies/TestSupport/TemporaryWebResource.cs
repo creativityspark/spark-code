@@ -24,10 +24,10 @@ namespace SparkCode.TestSupport
             Content = content;
         }
 
-        public static TemporaryWebResource Create(IOrganizationService service)
+        public static TemporaryWebResource Create(IOrganizationService service, string templateSource = TemplateSource)
         {
             var name = $"csp_/tests/temporary-{Guid.NewGuid():N}.html";
-            var content = Convert.ToBase64String(Encoding.UTF8.GetBytes(TemplateSource));
+            var content = Convert.ToBase64String(Encoding.UTF8.GetBytes(templateSource));
             var id = service.Create(new Entity("webresource")
             {
                 ["name"] = name,

@@ -4,7 +4,6 @@ using Newtonsoft.Json.Linq;
 using SparkCode.TestSupport;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using Xunit;
 
 namespace SparkCode.API.Tests.Templates
@@ -66,17 +65,12 @@ namespace SparkCode.API.Tests.Templates
         public void RenderWebResourceTemplate_DateFromUtc_RendersBodyAndFrontMatter()
         {
             var service = new Context().Service;
-            using (var webResource = TemporaryWebResource.Create(service))
+            var template = "---\n" +
+                "title: \"Local {{ started | date_from_utc: 'Romance Standard Time' | date: 'yyyy-MM-dd HH:mm:ss zzz' }}\"\n" +
+                "---\n" +
+                "{{ started | date_from_utc: 'Romance Standard Time' | date_to_iso8601 }}";
+            using (var webResource = TemporaryWebResource.Create(service, template))
             {
-                var template = "---\n" +
-                    "title: \"Local {{ started | date_from_utc: 'Romance Standard Time' | date: 'yyyy-MM-dd HH:mm:ss zzz' }}\"\n" +
-                    "---\n" +
-                    "{{ started | date_from_utc: 'Romance Standard Time' | date_to_iso8601 }}";
-                service.Update(new Entity("webresource", webResource.Id)
-                {
-                    ["content"] = Convert.ToBase64String(Encoding.UTF8.GetBytes(template))
-                });
-
                 var output = service.Execute(new OrganizationRequest("csp_Templates_RenderWebResourceTemplate")
                 {
                     Parameters = new ParameterCollection
