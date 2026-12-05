@@ -105,10 +105,8 @@ Take these recommendations into account when using the included custom APIs:
 Take a look at this section if you want to contribute to this repository.
 
 ## Prerequisites
-- A Dataverse environment where you can install managed solutions.
-- Permissions to import solutions and execute custom APIs.
 - .NET SDK installed and available in PATH.
-- `DATAVERSE_CONNECTION_STRING_SPARK_CODE` environment variable set when running deployment scripts or integration tests.
+- For deployment and integration tests: a Dataverse environment where you can install managed solutions, permissions to import solutions and execute custom APIs, and the appropriate connection strings described below.
 
 ## Build and deploy SparkCode.API
 
@@ -122,16 +120,18 @@ Take a look at this section if you want to contribute to this repository.
 
 ## Test
 
-- Before running the tests, run the deployment tool to ensure the APIs are registered in your target Dataverse environment. Some of the unit tests will connect to your environment to verify the APIs are working as expected.
+- Restore the solution's packages with `nuget restore ./src/assemblies/SparkCode.sln`. The test projects target .NET Framework 4.6.2 and require its targeting pack and a compatible test runtime.
 
-- Make sure the `DATAVERSE_CONNECTION_STRING_TESTS` environment variable is set to a valid connection string for your target Dataverse environment. Use this powershell command to register the environment variable:
-`[System.Environment]::SetEnvironmentVariable('DATAVERSE_CONNECTION_STRING_TESTS', 'AuthType=ClientSecret;Url=https://url.crm.dynamics.com;AppId=XXX;ClientSecret=YYY', 'User')`
+- **Disconnected unit tests**: `SparkCode.Tests` must always remain fully disconnected. It must not access Dataverse, registered custom APIs, Power Platform metadata, or any other network service, and does not require credentials or deployment.
+	- `dotnet test ./src/assemblies/SparkCode.Tests/SparkCode.Tests.csproj --configuration Release`
 
-- Unit tests: Hits the internal logic of the custom APIs.
-	- `dotnet test ./src/assemblies/SparkCode.Tests/SparkCode.Tests.csproj`
+- **Integration tests**: `SparkCode.API.Tests` is the designated suite for tests requiring a live Dataverse environment or registered custom APIs.
+	- Run the deployment tool first to register the APIs in the target environment.
+	- Set `DATAVERSE_CONNECTION_STRING_TESTS` to a valid connection string for that environment. For example, in PowerShell:
+	  `[System.Environment]::SetEnvironmentVariable('DATAVERSE_CONNECTION_STRING_TESTS', 'AuthType=ClientSecret;Url=https://url.crm.dynamics.com;AppId=XXX;ClientSecret=YYY', 'User')`
+	- `dotnet test ./src/assemblies/SparkCode.API.Tests/SparkCode.API.Tests.csproj --configuration Release`
 
-- Integration tests: Hits the registered custom APIs in a Dataverse environment.
-	- `dotnet test ./src/assemblies/SparkCode.API.Tests/SparkCode.API.Tests.csproj`
+Before adding a test, classify its external dependencies and put it in the appropriate suite. Shared test support must not introduce an implicit live connection into `SparkCode.Tests`.
 
 ## Architecture
 
@@ -144,9 +144,9 @@ This approach minimizes duplicated code.
 Solution structure:
 ```
 SparkCode:              Core logic of every custom API.
-SparkCode.Tests:        Unit tests of the core logic.
+SparkCode.Tests:        Fully disconnected unit tests of the core logic.
 SparkCode.API:          API plumbing code. This library exposes the core logic to Dataverse.
-SparkCode.API.Tests:    Integration tests. Performs test calls to a Dataverse environment where the custom APIs are installed.
+SparkCode.API.Tests:    Integration tests requiring live Dataverse or registered custom APIs.
 ```
 This library is compiled as a [plugin package](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package#all-projects-must-be-in-the-sdk-style) so additional dependencies can be included when needed.
 
