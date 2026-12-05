@@ -10,9 +10,9 @@ The Releases page also includes `SparkCodeTest.zip`, an unmanaged solution conta
 
 ### Saving and releasing solutions
 
-Run **Save SparkCode Solutions** on the branch of an existing pull request to include its committed solution changes in that PR. The workflow updates the Dev environment's solution versions and uploads the exported packages as the `SparkCode` Actions artifact; it does not create a release. Branch protection prevents direct saves to `main`.
+Run **Save SparkCode Solutions** on the branch of an existing pull request to include its committed solution changes in that PR. It exports and saves the current Dev solution versions without incrementing them or uploading artifacts. Branch protection prevents direct saves to `main`.
 
-After merging, run **Build and Release SparkCode Solutions** on `main` to register the APIs and run both test projects. To create a draft release, select `create_release` and supply the successful save workflow's run ID as `save_run_id` before its artifact expires. Both solution folders on `main` must match the saved commit, including after a squash merge. The release uses the saved managed solution and unmanaged examples, not a fresh export.
+After merging, run **Build and Release SparkCode Solutions** on `main` to register the APIs, run both test projects, increment the Dev solution versions, and export fresh packages. Every successful run uploads the packages as the `SparkCode` Actions artifact. Select `create_release` to also create a draft release using the managed solution and unmanaged examples from that export. These packages reflect the Dev environment at export time; the workflow does not verify that its contents match the checked-out source.
 
 # Custom APIs
 Dataverse Custom APIs are server-side actions exposed through the Dataverse Web API and SDK. They accept named parameters, run server logic, and return JSON responses.

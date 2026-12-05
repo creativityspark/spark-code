@@ -1,5 +1,12 @@
-# Export solutions from a DEV environment
-# Extracts, commits, and pushes to source control with the changes
+# Manually save solutions from the Dev environment to the selected branch.
+# 1. Check out the branch, install and locate the Power Platform CLI, then
+#    authenticate using GitHub OIDC and verify the connection.
+# 2. Publish pending customizations and export unmanaged SparkCode and, when
+#    it is a separate solution, SparkCodeTests.
+# 3. Unpack the exported solutions into PowerPlatform/solutions for source control.
+# 4. If there are changes, commit and push them to the selected branch using the
+#    supplied or default message (%s and %v represent the solution name and version).
+# 5. Attempt to clear PAC authentication profiles, even if an earlier step fails.
 # More info:
 # - https://www.azureguru.net/configuring-federated-credentials-in-microsoft-azure-using-github-actions
 # - https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions
@@ -20,7 +27,6 @@ on:
 env:
   solution_name: SparkCode
   test_solution_name: SparkCodeTests
-  VERSION_UPDATE_STRATEGY: revision
   EXPORT_FOLDER: out/export/
   SOLUTIONS_FOLDER: PowerPlatform/solutions/
   
@@ -90,77 +96,6 @@ jobs:
         tenant-id: ${{vars.TENANT_ID}}
         run-asynchronously: true
 
-    # Determines each solution's next version by incrementing the component specified
-    # by VERSION_UPDATE_STRATEGY (major / minor / build / revision).
-    # VERSION remains the main solution's release version; TESTS_VERSION is independent.
-    - name: compute-next-version
-      shell: pwsh
-      run: |
-        $ErrorActionPreference = 'Stop'
-        # Re-authenticate as pac auth state is not shared across script steps.
-        pac auth create --githubFederated --applicationId ${{vars.CLIENT_ID}} --tenant ${{vars.TENANT_ID}} --environment ${{vars.ENVIRONMENT_URL}}
-        if ($LASTEXITCODE -ne 0) {
-          throw "PAC authentication failed with exit code $LASTEXITCODE."
-        }
-        $outputLines = pac solution list --json
-        if ($LASTEXITCODE -ne 0) {
-          throw "PAC solution list failed with exit code $LASTEXITCODE."
-        }
-
-        $solutionList = ConvertFrom-Json -InputObject ($outputLines -join "`n")
-        $selectedSolution = $env:solution_name
-        $testSolution = $env:test_solution_name
-        $solutionNames = @($selectedSolution, $testSolution) | Select-Object -Unique
-        $strategy = "${{ env.VERSION_UPDATE_STRATEGY }}"
-        foreach ($solutionName in $solutionNames) {
-          $solutionItem = $solutionList | Where-Object { $_.SolutionUniqueName -eq $solutionName }
-          if (-not $solutionItem) {
-            throw "Solution not found: $solutionName"
-          }
-          $version = $solutionItem.VersionNumber
-          Write-Output "$solutionName current version: $version"
-
-          # Split the version into its four numeric parts (major.minor.build.revision).
-          $versionParts = $version.Split('.')
-          switch ($strategy) {
-            "major"    { $versionParts[0] = [int]$versionParts[0] + 1 }
-            "minor"    { $versionParts[1] = [int]$versionParts[1] + 1 }
-            "build"    { $versionParts[2] = [int]$versionParts[2] + 1 }
-            "revision" { $versionParts[3] = [int]$versionParts[3] + 1 }
-            default    { throw "Invalid version strategy: $strategy" }
-          }
-          $newVersion = "{0}.{1}.{2}.{3}" -f $versionParts[0], $versionParts[1], $versionParts[2], $versionParts[3]
-          Write-Output "$solutionName new version: $newVersion"
-
-          if ($solutionName -eq $selectedSolution) {
-            "VERSION=$newVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          }
-          if ($solutionName -eq $testSolution) {
-            "TESTS_VERSION=$newVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          }
-        }
-
-    # Updates the solution version in the online environment before exporting,
-    # so the exported zip and unpacked files carry the new version number.
-    - name: set-online-solution-version
-      uses: microsoft/powerplatform-actions/set-online-solution-version@v1
-      with:
-        environment-url: ${{vars.ENVIRONMENT_URL}}
-        app-id: ${{vars.CLIENT_ID}}
-        tenant-id: ${{vars.TENANT_ID}}
-        name: ${{ env.solution_name }}
-        version: ${{ env.VERSION }}
-
-    - name: set-online-tests-solution-version
-      if: ${{ env.solution_name != env.test_solution_name }}
-      uses: microsoft/powerplatform-actions/set-online-solution-version@v1
-      with:
-        environment-url: ${{vars.ENVIRONMENT_URL}}
-        app-id: ${{vars.CLIENT_ID}}
-        tenant-id: ${{vars.TENANT_ID}}
-        name: ${{ env.test_solution_name }}
-        version: ${{ env.TESTS_VERSION }}
-
     # Exports the unmanaged solution zip. This is the editable version used for
     # source control and local development.
     - name: export-solution-unmanaged
@@ -172,18 +107,6 @@ jobs:
         tenant-id: ${{vars.TENANT_ID}}
         solution-name: ${{ env.solution_name }}
         solution-output-file: ${{ env.EXPORT_FOLDER}}/${{ env.solution_name }}.zip
-
-    # Exports the managed solution zip. This is the deployable version intended
-    # for non-development (test / production) environments.
-    - name: export-solution-managed
-      uses: microsoft/powerplatform-actions/export-solution@v1
-      with:
-        managed: true
-        environment-url: ${{vars.ENVIRONMENT_URL}}
-        app-id: ${{vars.CLIENT_ID}}
-        tenant-id: ${{vars.TENANT_ID}}
-        solution-name: ${{ env.solution_name }}
-        solution-output-file: ${{ env.EXPORT_FOLDER}}/${{ env.solution_name }}_managed.zip
 
     # The test solution contains sample flows and apps for development, not production.
     - name: export-tests-solution-unmanaged
@@ -230,37 +153,26 @@ jobs:
         git add -- "${{ env.SOLUTIONS_FOLDER }}"
         if ($LASTEXITCODE -ne 0) { throw 'Failed to stage solution changes.' }
 
-        # Replace placeholders: %s → solution name, %v → new version.
+        git diff --cached --quiet
+        if ($LASTEXITCODE -eq 0) {
+          Write-Output 'No solution changes to save.'
+          exit 0
+        }
+        if ($LASTEXITCODE -ne 1) { throw 'Failed to inspect staged solution changes.' }
+
+        [xml]$solution = Get-Content "${{ env.SOLUTIONS_FOLDER }}/${{ env.solution_name }}/Other/Solution.xml" -Raw
+        $version = $solution.ImportExportXml.SolutionManifest.Version
+        if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Invalid exported solution version.' }
+
+        # Replace placeholders: %s → solution name, %v → exported version.
         $commitMsg = $env:COMMIT_MESSAGE
         $commitMsg = $commitMsg -replace '%s', '${{ env.solution_name }}'
-        $commitMsg = $commitMsg -replace '%v', '${{ env.VERSION }}'
+        $commitMsg = $commitMsg -replace '%v', $version
 
         git commit -m "$commitMsg"
         if ($LASTEXITCODE -ne 0) { throw 'Failed to commit solution changes.' }
         git push origin "HEAD:refs/heads/$env:BRANCH_NAME"
         if ($LASTEXITCODE -ne 0) { throw 'Failed to push solution changes.' }
-        git rev-parse HEAD | Out-File -FilePath "${{ env.EXPORT_FOLDER }}/source-commit.txt" -Encoding ascii
-        if ($LASTEXITCODE -ne 0) { throw 'Failed to record solution commit.' }
-        git rev-parse "HEAD:${{ env.SOLUTIONS_FOLDER }}${{ env.solution_name }}" |
-          Out-File -FilePath "${{ env.EXPORT_FOLDER }}/SparkCode-tree.txt" -Encoding ascii
-        if ($LASTEXITCODE -ne 0) { throw 'Failed to record solution tree.' }
-        git rev-parse "HEAD:${{ env.SOLUTIONS_FOLDER }}${{ env.test_solution_name }}" |
-          Out-File -FilePath "${{ env.EXPORT_FOLDER }}/SparkCodeTests-tree.txt" -Encoding ascii
-        if ($LASTEXITCODE -ne 0) { throw 'Failed to record test solution tree.' }
-
-    # Upload only after the commit is pushed, so the packages can be traced to source.
-    - uses: actions/upload-artifact@v4
-      with:
-        name: ${{ env.solution_name }}
-        if-no-files-found: error
-        path: |
-          ${{ env.EXPORT_FOLDER}}/${{ env.solution_name }}.zip
-          ${{ env.EXPORT_FOLDER}}/${{ env.solution_name }}_managed.zip
-          ${{ env.EXPORT_FOLDER}}/${{ env.test_solution_name }}.zip
-          ${{ env.EXPORT_FOLDER}}/source-commit.txt
-          ${{ env.EXPORT_FOLDER}}/SparkCode-tree.txt
-          ${{ env.EXPORT_FOLDER}}/SparkCodeTests-tree.txt
-
     # Always clears stored pac authentication profiles at the end of the job,
     # even if a previous step failed, to avoid leaving credentials on the runner.
     - name: pac-auth-clear
