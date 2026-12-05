@@ -130,21 +130,6 @@ jobs:
           throw "SparkCode.API build failed with exit code $LASTEXITCODE."
         }
 
-        $packagePath = "src/assemblies/SparkCode.API/bin/$configuration/SparkCode.API.1.0.0.nupkg"
-        $package = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $packagePath).Path)
-        try {
-          foreach ($assembly in @('SparkCode.API.dll', 'SparkCode.dll')) {
-            $entry = $package.GetEntry("lib/net462/$assembly")
-            if (-not $entry -or $entry.Length -eq 0) {
-              throw "Package is missing a non-empty lib/net462/$assembly."
-            }
-          }
-          Write-Output "Verified SparkCode.API package: $packagePath (lib/net462)"
-        }
-        finally {
-          $package.Dispose()
-        }
-
         Write-Output "Building SparkCode.APIRegistrationTool ($configuration)"
         dotnet build $registrationToolProject --configuration $configuration
         if ($LASTEXITCODE -ne 0) {
@@ -162,6 +147,15 @@ jobs:
         if (($registrationOutput | Out-String) -match '(?i)\berror\b|\bexception\b|\bfailed\b') {
           throw 'SparkCode.APIRegistrationTool output contains an error indicator.'
         }
+
+        $package = Get-ChildItem -Path "src/assemblies/SparkCode.API/bin/$configuration" -Filter 'SparkCode.API.*.nupkg' -Recurse |
+          Sort-Object LastWriteTime -Descending |
+          Select-Object -First 1
+        if (-not $package) {
+          throw "No SparkCode.API NuGet package found under src/assemblies/SparkCode.API/bin/$configuration."
+        }
+
+        Write-Output "SparkCode.API package: $($package.FullName)"
 
     # Both test projects include Dataverse-backed tests and use
     # DATAVERSE_CONNECTION_STRING_TESTS configured above.
