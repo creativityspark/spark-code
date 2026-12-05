@@ -82,6 +82,13 @@ class CoverageGateTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("no changed executable lines", summary)
 
+    def test_summary_shows_delta_in_percentage_points(self):
+        base = {FILE: {1: True, 2: True, 3: True, 4: False}}
+        current = {FILE: {1: True, 2: False}}
+        ok, summary = gate.evaluate(base, current, {})
+        self.assertFalse(ok)
+        self.assertIn("Overall coverage delta: -25.00 percentage points", summary)
+
     def test_missing_mapping_fails_but_deletion_and_nonexecutable_changes_pass(self):
         coverage = {FILE: {1: True}}
         with self.assertRaisesRegex(gate.CoverageError, "Missing current coverage"):

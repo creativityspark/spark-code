@@ -200,12 +200,16 @@ def evaluate(base, current, changed):
     patch_ok = patch_covered * 5 >= patch_valid * 4
     overall = f"{current_covered}/{current_valid} ({current_covered / current_valid:.2%})"
     previous = f"{base_covered}/{base_valid} ({base_covered / base_valid:.2%})"
+    delta = (current_covered * base_valid - base_covered * current_valid) / (
+        current_valid * base_valid
+    ) * 100
     patch = (f"{patch_covered}/{patch_valid} ({patch_covered / patch_valid:.2%})"
              if patch_valid else "0/0 (no changed executable lines)")
     summary = [
         "## Coverage gate",
         f"- Base production line coverage: {previous}",
         f"- Current production line coverage: {overall} — {'PASS' if overall_ok else 'FAIL'}",
+        f"- Overall coverage delta: {delta:+.2f} percentage points",
         f"- Patch coverage (minimum 80%): {patch} — {'PASS' if patch_ok else 'FAIL'}",
         "- Uncovered changed executable lines:",
     ]
