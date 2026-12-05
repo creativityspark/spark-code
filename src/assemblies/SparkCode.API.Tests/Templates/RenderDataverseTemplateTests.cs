@@ -107,6 +107,23 @@ namespace SparkCode.API.Tests.Templates
         }
 
         [Fact]
+        public void RenderDataverseTemplate_DateFromUtc_UsesAdditionalContext()
+        {
+            var service = new Context().Service;
+
+            var output = service.Execute(new OrganizationRequest("csp_Templates_RenderDataverseTemplate")
+            {
+                Parameters = new ParameterCollection
+                {
+                    { "Template", "{{ started | date_from_utc: 'Romance Standard Time' | date: 'yyyy-MM-dd HH:mm:ss zzz' }}" },
+                    { "AdditionalContext", "{\"started\":\"2024-07-15T12:30:00Z\"}" }
+                }
+            });
+
+            Assert.Equal("2024-07-15 14:30:00 +02:00", (string)output["Results"]);
+        }
+
+        [Fact]
         public void RenderDataverseTemplate_WithOnlyRecordId_Throws_Exception()
         {
             var service = new Context().Service;

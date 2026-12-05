@@ -63,6 +63,36 @@ namespace SparkCode.API.Tests.Templates
         }
 
         [Fact]
+        public void RenderWebResourceTemplate_DateFromUtc_RendersBodyAndFrontMatter()
+        {
+            var service = new Context().Service;
+            using (var webResource = TemporaryWebResource.Create(service))
+            {
+                var template = "---\n" +
+                    "title: \"Local {{ started | date_from_utc: 'Romance Standard Time' | date: 'yyyy-MM-dd HH:mm:ss zzz' }}\"\n" +
+                    "---\n" +
+                    "{{ started | date_from_utc: 'Romance Standard Time' | date_to_iso8601 }}";
+                service.Update(new Entity("webresource", webResource.Id)
+                {
+                    ["content"] = Convert.ToBase64String(Encoding.UTF8.GetBytes(template))
+                });
+
+                var output = service.Execute(new OrganizationRequest("csp_Templates_RenderWebResourceTemplate")
+                {
+                    Parameters = new ParameterCollection
+                    {
+                        { "WebResourceName", webResource.Name },
+                        { "AdditionalContext", "{\"started\":\"2024-10-27T01:30:00Z\"}" }
+                    }
+                });
+
+                Assert.Equal("2024-10-27T01:30:00Z", (string)output["Results"]);
+                var frontMatter = (Entity)output["FrontMatter"];
+                Assert.Equal("Local 2024-10-27 02:30:00 +01:00", frontMatter.GetAttributeValue<string>("title"));
+            }
+        }
+
+        [Fact]
         public void RenderWebResourceTemplate_InvalidWebResource_Throws_Exception()
         {
             var service = new Context().Service;

@@ -353,6 +353,150 @@ namespace SparkCode.Tests.Templates
                 "{\"started\":\"not-a-date\"}"));
         }
 
+        [Theory]
+        [InlineData("2024-01-15T12:30:00Z", "Romance Standard Time", "2024-01-15 13:30:00 +01:00")]
+        [InlineData("2024-07-15T12:30:00Z", "Romance Standard Time", "2024-07-15 14:30:00 +02:00")]
+        [InlineData("2024-03-31T00:30:00Z", "Romance Standard Time", "2024-03-31 01:30:00 +01:00")]
+        [InlineData("2024-03-31T01:30:00Z", "Romance Standard Time", "2024-03-31 03:30:00 +02:00")]
+        [InlineData("2024-10-27T00:30:00Z", "Romance Standard Time", "2024-10-27 02:30:00 +02:00")]
+        [InlineData("2024-10-27T01:30:00Z", "Romance Standard Time", "2024-10-27 02:30:00 +01:00")]
+        [InlineData("2024-01-15T12:30:00Z", "GMT Standard Time", "2024-01-15 12:30:00 +00:00")]
+        [InlineData("2024-07-15T12:30:00Z", "GMT Standard Time", "2024-07-15 13:30:00 +01:00")]
+        [InlineData("2024-07-15T12:30:00Z", "UTC", "2024-07-15 12:30:00 +00:00")]
+        public void Render_WithDateFromUtc_UsesDestinationDaylightSavingRules(
+            string started,
+            string timeZoneId,
+            string expected)
+        {
+            var model = new ExpandoObject();
+            var values = (IDictionary<string, object>)model;
+            values["started"] = started;
+            values["timeZoneId"] = timeZoneId;
+
+            var result = TemplateRenderer.Render(
+                "{{ started | date_from_utc: timeZoneId | date: 'yyyy-MM-dd HH:mm:ss zzz' }}",
+                model);
+
+            Assert.Equal(expected, result);
+        }
+
+        public static IEnumerable<object[]> DateFromUtcInputs()
+        {
+            var utcDate = new DateTime(2024, 1, 15, 12, 30, 0, DateTimeKind.Utc);
+            yield return new object[] { utcDate };
+            yield return new object[] { utcDate.ToLocalTime() };
+            yield return new object[] { DateTime.SpecifyKind(utcDate, DateTimeKind.Unspecified) };
+            yield return new object[] { new DateTimeOffset(2024, 1, 15, 8, 30, 0, TimeSpan.FromHours(-4)) };
+            yield return new object[] { "2024-01-15T12:30:00Z" };
+            yield return new object[] { "2024-01-15T08:30:00-04:00" };
+            yield return new object[] { "2024-01-15T14:30:00+02:00" };
+            yield return new object[] { "2024-01-15T12:30:00" };
+        }
+
+        [Theory]
+        [MemberData(nameof(DateFromUtcInputs))]
+        public void Render_WithDateFromUtcSupportedInputs_NormalizesInstantToUtc(object started)
+        {
+            var model = new ExpandoObject();
+            ((IDictionary<string, object>)model)["started"] = started;
+
+            var result = TemplateRenderer.Render(
+                "{{ started | date_from_utc: 'Romance Standard Time' | date: 'yyyy-MM-dd HH:mm:ss zzz' }}",
+                model);
+
+            Assert.Equal("2024-01-15 13:30:00 +01:00", result);
+        }
+
+        [Theory]
+        [InlineData("2024-10-27T00:30:00Z", "2024-10-27T00:30:00Z|Sun, 27 Oct 2024 00:30:00 Z")]
+        [InlineData("2024-10-27T01:30:00Z", "2024-10-27T01:30:00Z|Sun, 27 Oct 2024 01:30:00 Z")]
+        public void Render_WithDateFromUtcAndUtcFormats_PreservesInstant(string started, string expected)
+        {
+            var result = TemplateRenderer.Render(
+                "{% assign local = started | date_from_utc: 'Romance Standard Time' %}" +
+                "{{ local | date_to_iso8601 }}|{{ local | date_to_rfc822 }}",
+                "{\"started\":\"" + started + "\"}");
+
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public void Render_WithUnspecifiedDateTime_DateFiltersUseUtc()
+        {
+            var model = new ExpandoObject();
+            ((IDictionary<string, object>)model)["started"] = new DateTime(2024, 1, 15, 12, 30, 0);
+
+            var result = TemplateRenderer.Render(
+                "{{ started | date: 'yyyy-MM-dd HH:mm:ss zzz' }}|" +
+                "{{ started | date_add_hours: 1 | date_to_iso8601 }}",
+                model);
+
+            Assert.Equal("2024-01-15 12:30:00 +00:00|2024-01-15T13:30:00Z", result);
+        }
+
+        [Fact]
+        public void Render_WithDateFromUtc_ChainsWithDateArithmetic()
+        {
+            var result = TemplateRenderer.Render(
+                "{{ started | date_from_utc: 'Romance Standard Time' | date_add_minutes: 15 | date: 'yyyy-MM-dd HH:mm:ss zzz' }}",
+                "{\"started\":\"2024-01-15T12:30:00Z\"}");
+
+            Assert.Equal("2024-01-15 13:45:00 +01:00", result);
+        }
+
+        [Fact]
+        public void Render_WithDateFromUtcNow_DoesNotChangeUtcNow()
+        {
+            var result = TemplateRenderer.Render(
+                "{{ now | date_to_iso8601 }}|{{ now | date_from_utc: 'Romance Standard Time' }}" +
+                "|{{ now | date_from_utc: 'Romance Standard Time' | date_to_iso8601 }}" +
+                "|{{ now | date_to_iso8601 }}|{{ now | date: 'zzz' }}",
+                "{}");
+            var values = result.Split('|');
+
+            Assert.False(string.IsNullOrWhiteSpace(values[1]));
+            Assert.Equal(values[0], values[2]);
+            Assert.Equal(values[0], values[3]);
+            Assert.Equal("+00:00", values[4]);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData(": ''")]
+        [InlineData(": '   '")]
+        [InlineData(": nil")]
+        [InlineData(": missing")]
+        public void Render_WithDateFromUtcMissingTimeZone_ThrowsFormatException(string arguments)
+        {
+            Assert.Throws<FormatException>(() => TemplateRenderer.Render(
+                "{{ started | date_from_utc" + arguments + " }}",
+                "{\"started\":\"2024-01-15T12:30:00Z\"}"));
+        }
+
+        [Theory]
+        [InlineData("Not An Installed Time Zone")]
+        [InlineData("+01:00")]
+        public void Render_WithDateFromUtcUnknownTimeZone_ThrowsTimeZoneNotFoundException(string timeZoneId)
+        {
+            Assert.Throws<TimeZoneNotFoundException>(() => TemplateRenderer.Render(
+                "{{ started | date_from_utc: '" + timeZoneId + "' }}",
+                "{\"started\":\"2024-01-15T12:30:00Z\"}"));
+        }
+
+        [Theory]
+        [InlineData("not-a-date")]
+        [InlineData("")]
+        [InlineData(null)]
+        public void Render_WithDateFromUtcInvalidDate_ThrowsFormatException(string started)
+        {
+            var model = new ExpandoObject();
+            ((IDictionary<string, object>)model)["started"] = started;
+
+            Assert.Throws<FormatException>(() => TemplateRenderer.Render(
+                "{{ started | date_from_utc: 'Romance Standard Time' }}",
+                model));
+        }
+
         [Fact]
         public void Render_WithParsedTemplateAndExpandoModel_RendersTemplate()
         {
