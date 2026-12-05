@@ -1,5 +1,12 @@
-# Export solutions from a DEV environment
-# Extracts, commits, and pushes to source control with the changes
+# Manually save solutions from the Dev environment to the selected branch.
+# 1. Check out the branch, install and locate the Power Platform CLI, then
+#    authenticate using GitHub OIDC and verify the connection.
+# 2. Publish pending customizations and export unmanaged SparkCode and, when
+#    it is a separate solution, SparkCodeTests.
+# 3. Unpack the exported solutions into PowerPlatform/solutions for source control.
+# 4. If there are changes, commit and push them to the selected branch using the
+#    supplied or default message (%s and %v represent the solution name and version).
+# 5. Attempt to clear PAC authentication profiles, even if an earlier step fails.
 # More info:
 # - https://www.azureguru.net/configuring-federated-credentials-in-microsoft-azure-using-github-actions
 # - https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions

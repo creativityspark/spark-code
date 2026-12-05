@@ -40,13 +40,16 @@ jobs:
     runs-on: windows-latest
 
     steps:
+      # Check out the selected revision with full history and tags for release validation.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # Install the Power Platform CLI and expose its path to later steps.
       - name: Install Power Platform Tools
         uses: microsoft/powerplatform-actions/actions-install@v1
 
+      # Create a PAC authentication profile for the Dev environment using GitHub OIDC.
       - name: Authenticate with Power Platform
         shell: pwsh
         env:
@@ -63,6 +66,8 @@ jobs:
             throw "PAC authentication failed with exit code $LASTEXITCODE."
           }
 
+      # Check that the required variables and secret are present, then provide
+      # masked client-secret connection strings to registration and tests.
       - name: Configure Dataverse SDK connection strings
         shell: pwsh
         env:
@@ -81,9 +86,11 @@ jobs:
           "DATAVERSE_CONNECTION_STRING_SPARK_CODE=$connectionString" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "DATAVERSE_CONNECTION_STRING_TESTS=$connectionString" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
+      # Make the NuGet CLI available for restoring solution dependencies.
       - name: Install NuGet CLI
         uses: NuGet/setup-nuget@v2
 
+      # Restore the dependencies required by the .NET solution.
       - name: Restore SparkCode solution dependencies
         shell: pwsh
         run: |
@@ -92,10 +99,13 @@ jobs:
             throw "NuGet restore failed with exit code $LASTEXITCODE."
           }
 
+      # Build the API package and registration tool in Release mode, then register
+      # the APIs in Dataverse and verify that a package was generated.
       - name: Build and register SparkCode APIs
         shell: pwsh
         run: ./.github/skills/sparkcode-api-package-deploy/scripts/build-and-deploy.ps1 -Configuration Release
 
+      # Run the unit and API integration test projects, including Dataverse-backed tests.
       - name: Run SparkCode tests
         shell: pwsh
         run: |
@@ -108,6 +118,7 @@ jobs:
             throw "SparkCode.API.Tests failed with exit code $LASTEXITCODE."
           }
 
+      # Publish pending customizations in the Dev environment before exporting.
       - name: Publish customizations
         uses: microsoft/powerplatform-actions/publish-solution@v1
         with:
@@ -116,6 +127,8 @@ jobs:
           tenant-id: ${{ vars.TENANT_ID }}
           run-asynchronously: true
 
+      # Read the current online solution versions, increment the configured
+      # version component, and expose the results to subsequent steps.
       - name: Compute next solution versions
         shell: pwsh
         env:
@@ -161,6 +174,7 @@ jobs:
             }
           }
 
+      # Apply the computed SparkCode version to the online solution.
       - name: Update SparkCode version
         uses: microsoft/powerplatform-actions/set-online-solution-version@v1
         with:
@@ -170,6 +184,7 @@ jobs:
           name: ${{ env.solution_name }}
           version: ${{ env.VERSION }}
 
+      # Apply the computed test solution version when it is a separate solution.
       - name: Update SparkCodeTests version
         if: ${{ env.solution_name != env.test_solution_name }}
         uses: microsoft/powerplatform-actions/set-online-solution-version@v1
@@ -180,16 +195,7 @@ jobs:
           name: ${{ env.test_solution_name }}
           version: ${{ env.TESTS_VERSION }}
 
-      - name: Export unmanaged SparkCode
-        uses: microsoft/powerplatform-actions/export-solution@v1
-        with:
-          managed: false
-          environment-url: ${{ vars.ENVIRONMENT_URL }}
-          app-id: ${{ vars.CLIENT_ID }}
-          tenant-id: ${{ vars.TENANT_ID }}
-          solution-name: ${{ env.solution_name }}
-          solution-output-file: ${{ env.EXPORT_FOLDER }}/${{ env.solution_name }}.zip
-
+      # Export the managed SparkCode solution for release.
       - name: Export managed SparkCode
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
@@ -200,6 +206,7 @@ jobs:
           solution-name: ${{ env.solution_name }}
           solution-output-file: ${{ env.EXPORT_FOLDER }}/${{ env.solution_name }}_managed.zip
 
+      # Export the unmanaged SparkCodeTests solution containing the examples.
       - name: Export unmanaged SparkCodeTests
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
@@ -210,6 +217,7 @@ jobs:
           solution-name: ${{ env.test_solution_name }}
           solution-output-file: ${{ env.EXPORT_FOLDER }}/${{ env.test_solution_name }}.zip
 
+      # Fail if any of the three expected solution ZIP files is missing.
       - name: Verify exported packages
         shell: pwsh
         run: |
@@ -219,16 +227,18 @@ jobs:
             }
           }
 
+      # Upload all three exported ZIP files as a workflow artifact.
       - name: Upload exported packages
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.solution_name }}
           if-no-files-found: error
           path: |
-            ${{ env.EXPORT_FOLDER }}/${{ env.solution_name }}.zip
             ${{ env.EXPORT_FOLDER }}/${{ env.solution_name }}_managed.zip
             ${{ env.EXPORT_FOLDER }}/${{ env.test_solution_name }}.zip
 
+      # When requested, verify any existing version tag points to this commit,
+      # then create a draft release with generated notes and two solution packages.
       - name: Create draft release
         if: ${{ inputs.create_release }}
         shell: pwsh
@@ -246,6 +256,7 @@ jobs:
           gh release create $tag --target $env:GITHUB_SHA --draft --title $tag --generate-notes out/release/SparkCode_managed.zip out/release/SparkCodeTests.zip
           if ($LASTEXITCODE -ne 0) { throw 'Failed to create the draft release.' }
 
+      # Clear the PAC authentication profile even if an earlier step failed.
       - name: Clear PAC authentication
         if: ${{ always() }}
         shell: pwsh
