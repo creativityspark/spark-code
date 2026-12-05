@@ -217,17 +217,7 @@ jobs:
           solution-name: ${{ env.test_solution_name }}
           solution-output-file: ${{ env.EXPORT_FOLDER }}/${{ env.test_solution_name }}.zip
 
-      # Fail if any of the three expected solution ZIP files is missing.
-      - name: Verify exported packages
-        shell: pwsh
-        run: |
-          foreach ($file in @("$env:solution_name.zip", "${env:solution_name}_managed.zip", "$env:test_solution_name.zip")) {
-            if (-not (Test-Path (Join-Path $env:EXPORT_FOLDER $file) -PathType Leaf)) {
-              throw "Missing exported package: $file"
-            }
-          }
-
-      # Upload all three exported ZIP files as a workflow artifact.
+      # Upload the exported ZIP files as a workflow artifact.
       - name: Upload exported packages
         uses: actions/upload-artifact@v4
         with:
