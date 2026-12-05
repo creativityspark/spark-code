@@ -10,7 +10,7 @@ The Releases page also includes `SparkCodeTest.zip`, an unmanaged solution conta
 
 ### Saving and releasing solutions
 
-Run **Save SparkCode Solutions** on a feature branch, then open a pull request for its committed solution changes. The workflow updates the Dev environment's solution versions and uploads the exported packages as the `SparkCode` Actions artifact; it does not create a release. Branch protection prevents direct saves to `main`.
+Run **Save SparkCode Solutions** on the branch of an existing pull request to include its committed solution changes in that PR. The workflow updates the Dev environment's solution versions and uploads the exported packages as the `SparkCode` Actions artifact; it does not create a release. Branch protection prevents direct saves to `main`.
 
 After merging, run **Build and Release SparkCode Solutions** on `main` to register the APIs and run both test projects. To create a draft release, select `create_release` and supply the successful save workflow's run ID as `save_run_id` before its artifact expires. Both solution folders on `main` must match the saved commit, including after a squash merge. The release uses the saved managed solution and unmanaged examples, not a fresh export.
 

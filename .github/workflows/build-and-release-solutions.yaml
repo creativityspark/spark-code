@@ -1,3 +1,20 @@
+# Manually validate and optionally release the source on main after solution
+# changes have been saved to a PR branch and merged.
+# 1. Check out the selected revision and authenticate to the Dev environment
+#    using Power Platform OIDC and Dataverse SDK client-secret credentials.
+# 2. Restore dependencies, build and register the custom APIs, and run both
+#    SparkCode test projects (including Dataverse-backed tests).
+# 3. When create_release is selected, download the SparkCode artifact from the
+#    successful save_run_id and verify both saved solution trees match this revision.
+#    Create a draft release tagged with the committed solution version, attaching
+#    the managed solution and unmanaged examples.
+# 4. Clear the PAC authentication profile, even if an earlier step failed.
+# This workflow does not version, export, unpack, commit, or push solutions.
+# More info:
+# - https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions
+# - https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow
+# - https://cli.github.com/manual/gh_release_create
+
 name: Build and Release SparkCode Solutions
 
 on:
