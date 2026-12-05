@@ -5,7 +5,7 @@ using System.ServiceModel;
 using Xunit;
 using Microsoft.Xrm.Sdk.Query;
 
-namespace SparkCode.Tests
+namespace SparkCode.API.Tests.Dataverse
 {
     public class EntityExtensionsTests
     {

@@ -8,7 +8,7 @@ using Xunit;
 using Microsoft.Xrm.Sdk.Query;
 using System.Text;
 
-namespace SparkCode.Tests
+namespace SparkCode.API.Tests.Dataverse
 {
     public class ServiceExtensionsTests : IDisposable
     {
