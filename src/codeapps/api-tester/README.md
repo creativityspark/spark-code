@@ -82,7 +82,10 @@ No deployment was performed as part of service generation.
    Edit Code to run another script. Whitespace-only Code is rejected without an API call.
 4. SDK/authentication failures and script diagnostics show an explicit error instead.
    Plain SDK error objects show their message and HTTP status when supplied, rather than `[object Object]`.
-   The Run button and Code editor are disabled during execution; later runs replace the previous output/error.
+   The Run button is disabled during execution while the Code editor remains editable.
+   Later runs replace the previous output/error. The status shows duration and UTF-8 output size.
+   After 130 seconds the client reports `TIMEOUT`; Run stays disabled until the underlying request settles,
+   because the Power Apps transport cannot cancel it.
 5. A null output is explicitly described as no output; an empty string is described as an empty string.
    Returned markup remains inert plain text in the read-only output area.
 
@@ -103,9 +106,9 @@ custom authentication; future tool integrations must use the signed-in Power App
 - Theme initially follows the OS. An explicit choice is stored as `spark-code-tester:v1:theme`.
   Invalid values and unavailable browser storage produce visible warnings; a failed write still changes the
   in-session theme without claiming persistence.
-- RunCSharp includes only the Code editor, Run action, plain string output and minimal busy/error feedback.
+- RunCSharp includes only the Code editor, Run action, plain string output and run status feedback.
   No detailed footer, history, samples, options, extra input tabs, logs/structured Problems panels,
-  Monaco, output-format detection, timeouts, timing/size metrics or execution shortcuts are included.
+  Monaco, output-format detection or execution shortcuts are included.
 
 ## Validation
 
@@ -118,6 +121,8 @@ Six adapter tests cover Code-only invocation/response mapping, script diagnostic
 responses and readable error-object messages. Run `npm test` with Node.js 22.22+; this uses Node's built-in test runner with experimental TypeScript stripping
 and module mocking, not an additional test dependency. These isolated tests do not replace the required authenticated
 Local Play smoke call. The user's successful live check completes item 9.2.
+
+Lifecycle tests cover overlap prevention, timeout and late completion, stale-output clearing, failures and UTF-8 byte counts.
 
 For item 9.3.1, production build/type-check, lint and all six adapter tests pass. Isolated Edge checks with a
 mocked generated service cover edited Code-only payloads, blank-code rejection, overlap prevention, SDK/compiler/runtime
