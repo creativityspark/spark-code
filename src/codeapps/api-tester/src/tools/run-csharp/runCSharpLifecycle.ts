@@ -1,4 +1,5 @@
 import { getRunCSharpErrorMessage, runCSharp } from './runCSharpService.ts'
+import type { RunCSharpRequest } from './runCSharpService.ts'
 
 export type RunState =
   | { status: 'ready' | 'running'; pending: boolean }
@@ -15,17 +16,25 @@ export function createRunCSharpLifecycle(onChange: (state: RunState) => void) {
     onChange(next)
   }
 
-  async function execute(code: string) {
+  async function execute(requestBody: RunCSharpRequest) {
     if (pending) return
-    if (!code.trim()) {
+    if (!requestBody.Code.trim()) {
       update({ status: 'failure', pending: false, message: 'Enter Code before running.' })
       return
+    }
+    if ((requestBody.InputTypeName?.trim() || 'string') !== 'string') {
+      try {
+        JSON.parse(requestBody.InputParameters ?? '')
+      } catch {
+        update({ status: 'failure', pending: false, message: 'InputParameters must contain valid JSON for the selected input type.' })
+        return
+      }
     }
 
     pending = true
     update({ status: 'running', pending: true })
     const start = performance.now()
-    const request = Promise.resolve().then(() => runCSharp({ Code: code }))
+    const request = Promise.resolve().then(() => runCSharp(requestBody))
     void request.then(() => settled(), () => settled())
     function settled() {
       pending = false
