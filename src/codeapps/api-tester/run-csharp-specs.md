@@ -369,7 +369,7 @@ interface Problem {
    The original fixed **Check API connection** button has now been replaced by the minimal editable workflow in 9.3.1.
    Its new authenticated editor-to-output checkpoint remains unverified; the 9.2 connection check is prior evidence only.
    The [general delivery plan](./specs.md#8-delivery-plan) owns application scaffolding and tool navigation.
-3. **Build functionality incrementally - 9.3.1 implemented locally; live checkpoint pending. Steps 9.3.2-9.3.12 pending.**
+3. **Build functionality incrementally - 9.3.1 and 9.3.2 implemented locally; live checkpoints pending. Steps 9.3.3-9.3.12 pending.**
    Each substep extends the previous working version; verify its checkpoint before
    moving on. Older deployments without step 1 surface script errors as `HTTP` problems (FR-P4), not parsed message strings.
    1. **Minimal end-to-end run - implemented; local validation complete, live verification pending:** show a plain-text Code editor, Run button and read-only string output. Send only
@@ -381,8 +381,9 @@ interface Problem {
       safe text rendering, in-flight tool isolation and both themes at 1024/1280 px.
       Version 0.1.1 is prepared; publication and a live authenticated run of this editable workflow remain unverified.
       **Checkpoint:** `output = "hello";` calls the real API and displays `hello`; a failed call shows its error.
-   2. **Run lifecycle and status:** add ready/running/success/failure state, client timeout, round-trip duration and
+   2. **Run lifecycle and status - implemented locally; live checkpoint pending:** add ready/running/success/failure state, client timeout, round-trip duration and
       output byte size. Clear stale output when starting a run and keep the UI responsive.
+      The 130-second timeout stops waiting; Run remains disabled until the uncancellable underlying request settles.
       **Checkpoint:** repeated clicks cannot start concurrent calls; timeout and failure never show old output as success.
    3. **Input payload:** add the InputParameters editor tab and send nonempty input while retaining the default string
       input type. Preserve both tabs' contents when switching.
