@@ -1,63 +1,169 @@
-# RenderTemplate Testing Tool - Specifications
+# RenderTemplate Testing Tool - Functional Specification
 
-## 1. Overview and scope
+## 1. Scope and status
 
-**RenderTemplate** is the second example testing tool in **Spark Code Tester**.
-The [general specification](./specs.md) owns the shared header, selection, environment, theme and lifecycle.
-See [mockup.html](./mockup.html) and the first [RunCSharp tool](./run-csharp-specs.md).
+This specifies a future Liquid tester in Spark Code Tester, not an implementation report. The production
+`RenderTemplateTool` is currently empty. The layout-only [mockup](./mockup.html) is a visual reference, not
+working execution behavior; its disabled Run and preview messages do not define the intended tester.
+The [shared specification](./specs.md) owns the header, environment, theme and tool lifecycle.
+Use [templates.md](../../../templates.md) and the existing API registrations and plugins as the contract.
 
-**This iteration is a layout-only placeholder.** It does not render Liquid, simulate a successful request or call
-Dataverse. Its disabled Run action and placeholder notice explicitly disclose that limitation.
+The tool has three explicitly labelled modes: **Simple**, **Record** and **Web resource**. Each owns its
+inputs, draft and results; switching modes must not silently discard them. The Simple layout follows the
+reference: Run above the workspace, editable Liquid template and JSON context stacked on the left, and
+rendered result on the right. Keep controls usable at the shared shell's supported widths and in both themes.
 
-## 2. Verified API contract
+## 2. Mode contracts
 
-- **API:** `csp_Templates_RenderTemplate` (unbound action).
-- **Plugin:** [RenderTemplate.cs](../../assemblies/SparkCode.API/Templates/RenderTemplate.cs).
+All calls use the signed-in user's Dataverse connection and the action's own response model, not RunCSharp's.
+Required below means required by this tester, even where an API permits omission.
 
-| Parameter | Direction | Type | Required | Intended region |
-|---|---|---|---|---|
-| `Template` | Input | string (Liquid) | Yes | Template editor |
-| `Context` | Input | string (JSON) | Yes | Context editor |
-| `Results` | Output | string | N/A | Rendered text viewer |
+### 2.1 Simple
 
-Example for a future real invocation: Template `Hello {{name}}`, Context `{"name":"Cris"}`, Results `Hello Cris`.
-Do not present that expected result as an executed result in the placeholder.
-This API does not expose RunCSharp's `Outputs`, `Logs`, `CompilerErrors`, `RuntimeErrors`, Types or execution options.
+- Inputs: editable, nonempty `Template` and a JSON **object** context (initially `{}`).
+- Run calls the unbound `csp_Templates_RenderDataverseTemplate` with `Template` and the JSON text as
+  `AdditionalContext`; omit `RecordId` and `RecordType`. Display its string `Results`.
+- Example: `Hello {{ name }}` and `{"name":"Cris"}` produce `Hello Cris` on a successful call.
+  The plain `csp_Templates_RenderTemplate` action accepts `Context` instead, but lacks Dataverse special tags
+  and must not be used for this mode.
 
-## 3. Placeholder layout and behavior
+### 2.2 Record
 
+- Inputs: editable, nonempty `Template`, selected table logical name, record GUID and optional
+  `AdditionalContext` JSON object. Empty optional context is omitted.
+- Run calls `csp_Templates_RenderDataverseTemplate` with `Template`, `RecordType` (table logical name),
+  `RecordId` (GUID string), and optional `AdditionalContext` (JSON string); display `Results`.
+- The API retrieves record columns referenced by template identifiers. Additional context is merged over
+  record values: a matching key wins over the record value. For example `{"name":"Override"}` overrides
+  the record's `name`. Both record inputs are required by the tester and must be sent together.
+
+### 2.3 Web resource
+
+- Inputs: a selected Dataverse web resource's unique name, selected table logical name, record GUID,
+  optional `AdditionalContext` JSON object and editable template source loaded from that resource.
+  Decode the resource's Base64 content as UTF-8 for editing; encode it as Base64 on save.
+- Run calls `csp_Templates_RenderWebResourceTemplate` with `WebResourceName`, `RecordType`, `RecordId`
+  and optional `AdditionalContext`; it does **not** send editor text. Additional context has the same
+  precedence as in Record mode. Display `Results` (rendered body) and the available rendered `FrontMatter`
+  output separately. A leading YAML block delimited by `---` is front matter; its string values are rendered
+  with the same context. Display an empty/absent front matter state accurately.
+- The [registered action](../../../PowerPlatform/solutions/SparkCode/customapis/csp_Templates_RenderWebResourceTemplate)
+  exposes `Results` and `FrontMatter`. Its separately registered
+  [`csp_Templates_RenderWebResourceTemplateJson`](../../../PowerPlatform/solutions/SparkCode/customapis/csp_Templates_RenderWebResourceTemplateJson)
+  variant exposes `Results` and `FrontMatterJson` instead. Do not promise `FrontMatterJson` from the requested
+  action; if the JSON variant is used to expose it, make the invocation and output distinction explicit.
+- Load the selected resource into the editor without saving or publishing. Track local edits separately from
+  the published content used by Run. Label a dirty draft and warn before Run that the result uses published
+  content, not the draft; do not silently save, publish, or render the draft instead. Identify results as
+  belonging to the resource and request that produced them.
+- An explicit **Save and publish** action warns that publishing affects the resource for other users. On
+  confirmation, save the selected resource's content, then publish that resource. Report each operation's
+  success or failure. If save succeeds but publish fails, retain the draft and show that saved changes are
+  not confirmed published; allow retry without claiming success. Do not clear the dirty/pending state until
+  publication succeeds. Preserve edits made during an in-flight save; they remain dirty.
+- Before replacing a dirty draft by selecting/reloading a resource, request confirmation; cancellation keeps
+  the resource and draft unchanged. Detect or report concurrent changes rather than silently overwriting
+  someone else's resource. Loading, saving and publishing require appropriate Dataverse permissions;
+  show errors and retain the draft on failure.
+
+## 3. Shared behavior
+
+### Samples and language help
+
+Offer samples in **every** mode that populate the template and relevant context inputs. Simple samples
+include a JSON object; Record samples include table, GUID and optional context; Web resource samples
+populate the editor and record/context inputs for a selected resource. A sample is a local draft, never
+an automatic save or publish. If no resource is selected, prompt for one before applying a Web resource
+sample. Use clearly labelled example identifiers that users can replace with records in their environment.
+Before a sample replaces any current inputs or edits, confirm the potential loss; cancellation leaves all
+inputs unchanged.
+
+All modes support Dataverse special tags because they use the Dataverse-aware actions. Provide discoverable
+syntax/help linked to [special tags](../../../templates.md#special-tags), including:
+
+```liquid
+{% _envVar new_MyEnvironmentVariable %}
+{% _orgDetails FriendlyName %}
+{% _orgUrl %}
+{% _appUrl my_canvas_app_name %}
+{% _appName my_canvas_app_name %}
+{% _webResource 'csp_/templates/header.liquid' %}
+{% fetchxml accounts %}
+<fetch><entity name="account"><attribute name="name" /></entity></fetch>
+{% endfetchxml %}
+{% for account in accounts.results.entities %}{{ account.name }}{% endfor %}
 ```
-Shared header: Tools | Spark Code Tester · RenderTemplate | Environment | Dark Mode
-Tool action row: Render a Liquid template | Layout preview | Run (disabled)
-Tool workspace:
-  Template (Liquid)                Results (rendered text)
-  Context (JSON)                   Not executed - layout preview only
-Tool footer: Layout preview - execution not implemented | csp_Templates_RenderTemplate
-```
 
-- Show labelled, read-only representative Template and Context fields. They communicate request structure,
-  not fully implemented editing/validation behavior.
-- Show an empty Results region with an explicit not-executed message, not RunCSharp's output explorer.
-- Do not include RunCSharp Samples, Options, history, Problems, Logs, type names or status.
-- Run remains disabled. Ctrl/Cmd+Enter does not execute this or another tool.
-- The shared theme applies to all placeholder surfaces. Switching preserves each tool's in-memory state,
-  including the RunCSharp state, without copying results or statuses between them.
-- No history or browser-storage payload is created for this layout-only placeholder.
+`_webResource` emits Base64 content; use `base64_decode` for UTF-8 text. Link also to the documented
+[date filters](../../../templates.md#date-filters) (including `date_from_utc`) and
+[Base64 filters](../../../templates.md#base64-filters). These are server-side capabilities, not a local
+Liquid simulation. Tag access and FetchXML are subject to the signed-in user's permissions.
 
-## 4. Acceptance criteria
+### Table fields
 
-1. Selecting RenderTemplate updates the shared title and shows its own action row, workspace and footer.
-2. Template/Context/Results labels match the verified contract and required input types.
-3. The layout preview notice, disabled Run and not-executed output make its nonfunctional status clear.
-4. No RunCSharp-specific controls or footer are visible; keyboard run cannot trigger the hidden RunCSharp tool.
-5. Shared theme switching works, and returning to RunCSharp does not reset that tool.
+In Record and Web resource modes, retrieve field metadata for the selected table and show display and
+logical names, for example `Name (name)`. Choosing a field inserts `{{ name }}` at the template editor's
+current cursor/selection, using its logical name, not display name; preserve focus and remaining text.
+Refresh the list when the table changes, avoid applying stale metadata responses, and report unavailable
+metadata or permission failures without claiming an empty table has no fields. An insertion changes only
+the draft, including in Web resource mode.
 
-## 5. Delivery boundary
+### Validation, execution and output
 
-**Complete:** the mockup layout example and this specification. The production shell now registers an empty
-`RenderTemplateTool` component; its screen is entirely blank, without the mockup's toolbar, layout or footer.
+- Validate required inputs before Run: nonempty template in Simple/Record, selected resource in Web resource,
+  and table logical name plus valid GUID in Record/Web resource. Parse JSON locally as an object, rejecting
+  invalid JSON, arrays, scalars and `null`, with an actionable error. Optional blank JSON is omitted.
+  Keep inputs intact and do not send a request on validation failure.
+- Show the selected mode and request state (idle, running, success or failure); prevent overlapping runs.
+  Surface service, permission, missing resource/record, Liquid, tag and network errors without treating them
+  as successful output. Clear or clearly mark stale results on a new request or failure. Keep the submitted
+  mode and inputs associated with each response even if the user switches modes or tools while it runs.
+- Provide **Text**, **HTML** and **JSON** views of `Results` in all modes. Text is escaped, read-only and
+  preserves the returned string. HTML is an inert, sanitized preview: no scripts, event handlers, forms,
+  navigation or external resource/network loading; use an isolated sandbox without script or same-origin
+  privileges, and never inject raw returned HTML into the app DOM. Make clear that the preview may omit
+  unsafe content. JSON view parses the result and shows a formatted value only on success; on parse failure
+  show an explicit error and retain the raw text. Do not confuse `Results` JSON with web-resource front matter.
+- Metadata, resource selection/load, save, publish and render failures must be visible and distinguishable.
+  Never imply access is granted just because a table or resource is listed. No client secrets are stored.
 
-**Pending and not authorized:** actual execution, validation, sample loading, output
-inspection, failure UX and any history/storage schema need a subsequent approved functional specification.
-Use the shared Dataverse connection and verified action contract when that work is authorized; never reuse the
-RunCSharp response parser for RenderTemplate.
+### Shared shell and lifecycle
+
+Follow [APP-T1–T6 and APP-S1–S4](./specs.md#42-tool-lifecycle-and-isolation): tool-owned controls and
+status, in-memory preservation of drafts, editor cursor/undo state, mode, results and status across tool
+switches, active-tool-only shortcuts, hidden dialogs/focus, no overlapping tool requests and isolated
+in-flight completions. Mode switching also preserves each mode's in-memory state. Navigation never runs,
+saves or publishes. Respect global theme and accessibility requirements. Do not introduce history or
+browser persistence for template drafts as a prerequisite; any future persisted tool data must be versioned
+and environment/tool-scoped, with visible storage errors.
+
+## 4. Delivery Plan
+
+All tasks below are **pending**. Each checkpoint is independently testable; later tasks build on earlier
+ones rather than counting the empty component or mockup as completed functionality.
+
+1. **Shell and draft foundation** (no dependencies): implement mode selector, labelled editors and Simple
+   workspace layout with tool-owned state, theme and lifecycle. Verify keyboard navigation, 1024/1280 px
+   layouts, mode/tool switching, draft/cursor retention, focus isolation and no unintended calls.
+2. **Simple execution** (depends on 1): integrate the Dataverse action and object validation, running/error
+   states and text results. Verify valid `AdditionalContext`, invalid JSON, failure, overlap prevention,
+   in-flight switching and a real authenticated tag render; confirm no plain RenderTemplate invocation.
+3. **Shared samples and result viewers** (depends on 2): add mode-aware samples, overwrite confirmation,
+   safe HTML and JSON inspection, and tag/filter help. Verify sample cancellation and replacement, valid and
+   invalid JSON output, escaped text, inert malicious HTML and documented tag syntax. Exercise Simple now;
+   verify Record and Web resource samples as those modes become available.
+4. **Record mode and metadata** (depends on 2–3): add record/context inputs, metadata-backed field insertion
+   and execution. Verify logical-name insertion at cursor, table changes/stale metadata, permission errors,
+   missing/invalid inputs, an authenticated record render and additional-context override.
+5. **Web resource load and render** (depends on 3–4): select and load an editable resource, retain drafts,
+   run the published resource and expose front matter. Verify load failures, dirty-run warning, cancellation
+   of replacement, sample behavior without publication, published-versus-draft results, rendered front matter
+   and correct action/response shape using an authenticated environment.
+6. **Explicit save and publish** (depends on 5): add confirmation, resource update, publication, concurrency
+   protection and partial-failure recovery. Verify success, cancelled confirmation, save failure, publish
+   failure/retry, concurrent change and edits during save; only a successful publish makes that saved revision
+   eligible to be treated as published.
+7. **Integration checkpoint** (depends on 1–6): verify all modes, tags and viewers against real permitted
+   Dataverse resources, and repeat denial/failure, shell navigation, accessibility and theme checks. Run the
+   existing tester tests, lint and build; document any environment-dependent checks not performed before
+   declaring implementation complete.
