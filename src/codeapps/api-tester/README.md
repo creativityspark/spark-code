@@ -3,7 +3,9 @@
 Power Apps Code App for testing SparkCode APIs. The shared shell provides an accessible tool dropdown,
 selected API title, configured environment badge and persistent light/dark theme.
 RunCSharp provides a plain-text Code editor, Run action and read-only string output using its generated service
-and typed adapter. RenderTemplate remains empty; later RunCSharp features are not implemented.
+and typed adapter. RenderTemplate tests Liquid templates in three modes (Simple, Record and Web resource) with
+samples, Text/HTML/JSON result viewers, metadata-backed field insertion, record lookup and explicit web resource
+save and publish. Later RunCSharp features are not implemented.
 
 ## Local development
 
@@ -65,6 +67,23 @@ Generation writes the environment-neutral API metadata under `.power/schemas` an
 never commit local environment/app identifiers or connection details. Regenerate rather than manually editing
 the generated service. No tables, records, or API metadata are created by adding the operation.
 
+RenderTemplate uses these additional generated data sources:
+
+```powershell
+pa app add dataverse-api --api-name csp_Templates_RenderTemplate
+pa app add dataverse-api --api-name csp_Templates_RenderDataverseTemplate
+pa app add dataverse-api --api-name csp_Templates_RenderWebResourceTemplate
+pa app add dataverse-api --api-name RetrieveMetadataChanges
+pa app add dataverse-api --api-name csp_Dataverse_RunFetchXmlJson
+pa app add dataverse-api --api-name csp_Dataverse_PublishWebResource
+pa app add data-source --connector dataverse --table webresource
+```
+
+The SDK reaches only registered tables, so table and column metadata comes from `RetrieveMetadataChanges`
+(the query is sent as JSON text), and record lookup runs a bounded FetchXML query through
+`csp_Dataverse_RunFetchXmlJson`. Web resources are searched server-side by name, loaded and updated through
+the registered `webresource` table and published with `csp_Dataverse_PublishWebResource`.
+
 The typed [RunCSharp adapter](./src/tools/run-csharp/runCSharpService.ts) currently accepts Code only and uses the
 generated service. It validates nullable string response fields without parsing script diagnostics yet.
 SDK failures are thrown, while compiler/runtime diagnostic strings remain normal API response fields.
@@ -109,6 +128,21 @@ custom authentication; future tool integrations must use the signed-in Power App
 - RunCSharp includes only the Code editor, Run action, plain string output and run status feedback.
   No detailed footer, history, samples, options, extra input tabs, logs/structured Problems panels,
   Monaco, output-format detection or execution shortcuts are included.
+- RenderTemplate retains separate inputs, drafts and results per mode while switching modes or tools.
+  - **Simple** calls `csp_Templates_RenderTemplate` with a required JSON-object Context.
+  - **Record** calls `csp_Templates_RenderDataverseTemplate` with Table, Record GUID and optional Additional
+    Context. Tables come from environment metadata (manual entry remains possible if metadata fails), Insert Field
+    lists the table's columns, and the Record GUID combobox lists the first 25 records of a known table (or the
+    first 25 matching the typed text); a GUID can also be typed or pasted.
+  - **Web resource** calls `csp_Templates_RenderWebResourceTemplate`, which always renders the *published*
+    resource; the template draft is never sent. The resource is chosen from a search combobox (first 25 matches
+    for the typed text); choosing the loaded resource again reloads it. Results include returned FrontMatter.
+    Running with an unsaved draft and replacing a dirty draft both require confirmation.
+  - **Save and publish** asks for confirmation, rejects the save if the resource changed since loading, then
+    publishes. A failed publish leaves the content "saved, not confirmed published" with a Retry publish action.
+  - Samples ask before replacing changed inputs. Results show HTML (default), Text and JSON views.
+    Run and Ctrl+Enter are disabled while a request is pending; after 130 seconds the run is reported as timed
+    out while Run stays disabled until the request settles.
 
 ## Validation
 
@@ -139,5 +173,17 @@ upgrades were applied as part of this shell increment.
 
 - [General specification and delivery status](./specs.md)
 - [RunCSharp specification and incremental delivery plan](./run-csharp-specs.md)
-- [RenderTemplate design-only specification](./render-template-specs.md)
+- [RenderTemplate specification and delivery status](./render-template-specs.md)
 - [Interactive design mockup](./mockup.html): simulated/layout-only tool content is a design reference, not app functionality.
+
+RenderTemplate delivery tasks 1–7 are implemented. `npm test` (24 tests, including RenderTemplate validation,
+lifecycle and mocked service adapters), lint and production build pass, and a headless check at 1024/1280 px in
+both themes showed all three modes, validation blocking and no browser errors. The following authenticated
+Local Play checks have **not** been performed yet and must be completed against a permitted environment:
+
+- Table/column metadata loading through `RetrieveMetadataChanges` (confirms the JSON query shape).
+- Record lookup through `csp_Dataverse_RunFetchXmlJson`.
+- Real renders in all three modes, including Web resource FrontMatter output and Dataverse special tags.
+- Web resource load, save, publish, publish retry and the concurrent-change check (and whether retrieval
+  returns the unpublished saved content).
+- Permission-denied and not-found messages from each action.

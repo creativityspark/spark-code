@@ -1,0 +1,51 @@
+{
+  "name": "csp_Templates_RenderTemplate",
+  "title": "csp_Templates_RenderTemplate",
+  "type": "Microsoft.PowerApps/dataverseOperation",
+  "properties": {
+    "displayName": "csp_Templates_RenderTemplate",
+    "swagger": {
+      "swagger": "2.0",
+      "info": {
+        "title": "csp_Templates_RenderTemplate",
+        "version": "1.0"
+      },
+      "basePath": "/api/data/v9.2",
+      "paths": {
+        "/csp_Templates_RenderTemplate": {
+          "post": {
+            "operationId": "csp_Templates_RenderTemplate",
+            "parameters": [
+              {
+                "name": "Template",
+                "in": "body",
+                "required": true,
+                "type": "string",
+                "x-ms-dataverse-type": "StringType",
+                "x-ms-csdl-type": "Edm.String"
+              },
+              {
+                "name": "Context",
+                "in": "body",
+                "required": true,
+                "type": "string",
+                "x-ms-dataverse-type": "StringType",
+                "x-ms-csdl-type": "Edm.String"
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "Success",
+                "schema": {
+                  "type": "object",
+                  "x-ms-dataverse-type": "LookupType",
+                  "x-ms-csdl-type": "mscrm.csp_Templates_RenderTemplateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
