@@ -144,6 +144,50 @@
 .run-csharp-field textarea:disabled { opacity: .7; }
 .run-csharp-error { margin: 0; color: var(--warning); white-space: pre-wrap; overflow-wrap: anywhere; }
 
+.render-template-tool {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 16px;
+  gap: 16px;
+  overflow: auto;
+}
+.render-template-toolbar { display: flex; align-items: center; gap: 12px; }
+.render-template-toolbar label { font-weight: 600; }
+.render-template-toolbar select {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+}
+.render-template-toolbar p { margin: 0; color: var(--muted); }
+.render-template-toolbar .button:disabled { opacity: .7; cursor: not-allowed; }
+.render-template-mode:not([hidden]) { flex: 1; min-height: 300px; }
+.render-template-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 100%;
+  gap: 16px;
+}
+.render-template-inputs { display: grid; grid-template-rows: 1fr 1fr; min-height: 0; gap: 16px; }
+.render-template-field { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 8px; }
+.render-template-field label { font-weight: 600; }
+.render-template-field textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  resize: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: 13px/1.5 Consolas, monospace;
+  background: var(--panel);
+  color: var(--text);
+}
+.render-template-field textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
 @media (max-width: 1279px) {
   .header-row { gap: 8px; }
   .api-title { font-size: 13px; }

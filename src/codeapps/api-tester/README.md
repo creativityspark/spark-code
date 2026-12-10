@@ -3,7 +3,8 @@
 Power Apps Code App for testing SparkCode APIs. The shared shell provides an accessible tool dropdown,
 selected API title, configured environment badge and persistent light/dark theme.
 RunCSharp provides a plain-text Code editor, Run action and read-only string output using its generated service
-and typed adapter. RenderTemplate remains empty; later RunCSharp features are not implemented.
+and typed adapter. RenderTemplate currently provides only its mode selector and in-memory draft workspace;
+Run is disabled and no template API is called. Later RunCSharp features are not implemented.
 
 ## Local development
 
@@ -109,6 +110,8 @@ custom authentication; future tool integrations must use the signed-in Power App
 - RunCSharp includes only the Code editor, Run action, plain string output and run status feedback.
   No detailed footer, history, samples, options, extra input tabs, logs/structured Problems panels,
   Monaco, output-format detection or execution shortcuts are included.
+- RenderTemplate retains separate Context/Additional Context and Template drafts per mode while switching
+  modes or tools. Record inputs, execution, samples and result viewers are not yet implemented.
 
 ## Validation
 
@@ -141,3 +144,8 @@ upgrades were applied as part of this shell increment.
 - [RunCSharp specification and incremental delivery plan](./run-csharp-specs.md)
 - [RenderTemplate design-only specification](./render-template-specs.md)
 - [Interactive design mockup](./mockup.html): simulated/layout-only tool content is a design reference, not app functionality.
+
+RenderTemplate's shell and draft foundation was checked locally at 1024 and 1280 px, with mode/tool switching,
+cursor retention, keyboard tool navigation, themes and no API requests. The remaining delivery checkpoints require
+implementation; in particular, Simple execution requires a generated Dataverse service and an authenticated
+Local Play render before the subsequent phases can be verified.
