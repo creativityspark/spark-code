@@ -2,6 +2,12 @@ import { Csp_Other_RunCSharpService } from '../../generated/services/Csp_Other_R
 
 export interface RunCSharpRequest {
   Code: string
+  InputParameters?: string
+  Types?: string
+  InputTypeName?: string
+  OutputTypeName?: string
+  ReferencedAssemblies?: string
+  UsingStatements?: string
 }
 
 export interface RunCSharpResponse {
@@ -34,7 +40,10 @@ function nullableString(data: Record<string, unknown>, property: keyof RunCSharp
 }
 
 export async function runCSharp(request: RunCSharpRequest): Promise<RunCSharpResponse> {
-  const result = await Csp_Other_RunCSharpService.csp_Other_RunCSharp(request.Code)
+  const result = await Csp_Other_RunCSharpService.csp_Other_RunCSharp(
+    request.Code, request.InputParameters, request.ReferencedAssemblies, request.UsingStatements,
+    request.Types, request.InputTypeName, request.OutputTypeName,
+  )
   if (!result.success) {
     throw result.error ?? new Error('The RunCSharp API request failed without error details.')
   }

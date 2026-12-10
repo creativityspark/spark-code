@@ -127,6 +127,17 @@
 }
 .run-csharp-field { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
 .run-csharp-field label { font-weight: 600; }
+.run-csharp-tabs { display: flex; gap: 4px; }
+.run-csharp-tabs button {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.run-csharp-tabs button[aria-selected="true"] { border-color: var(--focus); font-weight: 600; }
+.run-csharp-editor { display: flex; flex: 1; min-height: 250px; }
+.run-csharp-badge { border-radius: 10px; padding: 0 6px; background: var(--focus); color: var(--panel); }
 .run-csharp-field textarea {
   flex: 1;
   width: 100%;
@@ -143,6 +154,34 @@
 .run-csharp-field textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .run-csharp-field textarea:disabled { opacity: .7; }
 .run-csharp-error { margin: 0; color: var(--warning); white-space: pre-wrap; overflow-wrap: anywhere; }
+.run-csharp-dialog {
+  width: min(540px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.run-csharp-dialog::backdrop { background: rgb(0 0 0 / 50%); }
+.run-csharp-dialog form { display: flex; flex-direction: column; gap: 8px; }
+.run-csharp-dialog h2, .run-csharp-dialog p { margin: 0; }
+.run-csharp-dialog label { font-weight: 600; }
+.run-csharp-dialog input, .run-csharp-dialog textarea {
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.run-csharp-dialog textarea, .run-csharp-dialog pre { font-family: Consolas, monospace; }
+.run-csharp-dialog pre { margin: 0; padding: 8px; background: var(--panel-hover); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.run-csharp-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.run-csharp-tags input { flex: 1; }
+.run-csharp-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
 @media (max-width: 1279px) {
   .header-row { gap: 8px; }

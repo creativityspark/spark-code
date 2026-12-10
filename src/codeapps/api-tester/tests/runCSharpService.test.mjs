@@ -21,7 +21,20 @@ test('sends only Code and returns validated response fields', async () => {
     CompilerErrors: null,
     RuntimeErrors: null,
   })
-  assert.deepEqual(execute.mock.calls[0].arguments, ['output = "hello";'])
+  assert.deepEqual(execute.mock.calls[0].arguments, ['output = "hello";', undefined, undefined, undefined, undefined, undefined, undefined])
+})
+
+test('maps all optional fields to the generated service argument order', async () => {
+  execute.mock.resetCalls()
+  execute.mock.mockImplementation(async () => ({ success: true, data: {} }))
+  await runCSharp({
+    Code: 'script', InputParameters: '{"x":1}', Types: 'class X {}',
+    InputTypeName: 'X', OutputTypeName: 'Y', ReferencedAssemblies: 'A.dll,B.dll',
+    UsingStatements: 'using Example;',
+  })
+  assert.deepEqual(execute.mock.calls[0].arguments, [
+    'script', '{"x":1}', 'A.dll,B.dll', 'using Example;', 'class X {}', 'X', 'Y',
+  ])
 })
 
 test('preserves script diagnostic strings as normal API responses', async () => {
