@@ -13,7 +13,7 @@ Design reference: [mockup.html](./mockup.html).
 | Tool | API | Specification | Design status |
 |---|---|---|---|
 | RunCSharp | `csp_Other_RunCSharp` | [RunCSharp tool](./run-csharp-specs.md) | Interactive mockup; executions are simulated |
-| RenderTemplate | `csp_Templates_RenderTemplate` | [RenderTemplate tool](./render-template-specs.md) | Layout-only placeholder; execution disabled |
+| RenderTemplate | Dataverse template actions | [RenderTemplate tool](./render-template-specs.md) | Functional specification; implementation pending |
 
 ### Current implementation
 
@@ -153,11 +153,11 @@ framework or require all tools to share the RunCSharp response type. See each to
 1. The shared header shows `Spark Code Tester · RunCSharp` initially and Dark Mode on the right.
 2. The dropdown lists both tools, identifies the current selection and supports mouse and keyboard dismissal/selection.
 3. RunCSharp Samples, Options and Run are in its second row, not the shared header.
-4. RenderTemplate selection changes the title and displays only its toolbar, placeholder workspace and footer.
-   Its disabled Run action and placeholder notice cannot be mistaken for a working renderer.
+4. RenderTemplate selection changes the title and displays only its tool-owned controls, workspace and status,
+   with the selected execution mode and request state clear. Its implementation is still pending.
 5. Editing/running RunCSharp, switching tools and returning preserves the request, options, history, results and status.
 6. Ctrl/Cmd+Enter while RenderTemplate is selected does not trigger RunCSharp.
-7. Switching during a simulated RunCSharp execution does not overwrite RenderTemplate's placeholder status.
+7. Switching during a RunCSharp execution does not overwrite RenderTemplate's status.
 8. Light/dark styling follows the shared toggle for both tools; navigation works at 1024 and 1280 px.
 9. The general/tool specifications link to one another and describe their own responsibilities without a single-API exclusion.
 
@@ -181,8 +181,8 @@ framework or require all tools to share the RunCSharp response type. See each to
    is verified; RunCSharp's minimal editor/result retention and in-flight isolation are locally browser-verified.
    Full editor/dialog lifecycle and tool-scoped browser storage remain pending.
    Do not merge tool histories.
-4. **RenderTemplate implementation - pending:** not authorized by the layout-only example. Define and approve detailed
-   execution behavior before implementing it.
+4. **RenderTemplate implementation - pending:** follow the sequential checkpoints in the
+   [functional specification](./render-template-specs.md#4-delivery-plan). The component is currently empty.
 5. **Full application validation/deployment - pending:** validate shared acceptance criteria and each implemented
    tool's criteria before deployment. The minimal RunCSharp workflow passes local tests/build/lint and isolated
    browser checks; its live hello checkpoint and version 0.1.1 deployment await verification.
@@ -191,7 +191,7 @@ framework or require all tools to share the RunCSharp response type. See each to
 
 ### Confirmed
 
-- RunCSharp is the first tool in Spark Code Tester; RenderTemplate is a layout-only second example.
+- RunCSharp is the first tool in Spark Code Tester; RenderTemplate's three-mode functional design is pending implementation.
 - All content below the top header, including status, belongs to the selected tool.
 - Navigation preserves in-memory state; browser storage is tool/environment-scoped.
 - Browser storage only; no Dataverse test-history storage or sharing.

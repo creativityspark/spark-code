@@ -198,6 +198,65 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 6px 14px; border-radius: 4px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: .92; }
+  /* RenderTemplate */
+  .render-toolbar { flex-wrap: wrap; min-height: 44px; height: auto; }
+  .render-modes { display: inline-flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .render-modes button { height: 30px; border: none; border-left: 1px solid var(--border); background: var(--panel); padding: 0 10px; cursor: pointer; }
+  .render-modes button:first-child { border-left: none; }
+  .render-modes button.active { background: var(--accent); color: #fff; }
+  .render-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr); gap: 12px; padding: 12px; min-height: 0; overflow: auto; }
+  .render-left { display: grid; grid-template-rows: auto minmax(180px, 1fr); gap: 12px; min-height: 0; }
+  .render-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+  .render-fields .field.full { grid-column: 1 / -1; }
+  .render-fields input, .render-fields select { width: 100%; height: 30px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); padding: 0 8px; }
+  .render-fields textarea { width:100%; min-height:220px; resize:vertical; border:1px solid var(--border); border-radius:4px; background:var(--panel); padding:8px; font:13px/1.5 Consolas, monospace; }
+  .render-context-head { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+  .render-context-head label { flex:1; font-weight:600; }
+  .render-editors { display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(220px, 1.2fr) minmax(140px, .8fr); gap: 12px; min-height: 0; }
+  .render-editors.context-hidden { grid-template-rows: minmax(320px, 1fr); }
+  .render-panel { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .render-panel-head { display:flex; align-items:center; gap:8px; min-height:38px; padding:7px 10px; border-bottom:1px solid var(--border); font-weight:600; }
+  .render-panel textarea { flex: 1; min-height: 120px; width: 100%; border: none; resize: none; padding: 12px; background: var(--panel); font: 13px/1.5 Consolas, monospace; }
+  .render-result { display:flex; flex-direction:column; min-height:0; background:var(--panel); border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .render-result .out-toolbar { flex-shrink:0; }
+  .render-output { flex:1; min-height:0; overflow:auto; padding:12px; font:13px/1.55 Consolas, monospace; }
+  .render-output pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .render-output iframe { width:100%; height:100%; min-height:360px; border:0; background:#fff; }
+  .render-empty { color: var(--muted); display:grid; place-items:center; height:100%; text-align:center; }
+  .render-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 10px; border-bottom:1px solid var(--border); color:var(--muted); font-size:11px; }
+  .render-warning { margin:0 12px 8px; padding:8px 10px; border:1px solid #d97706; border-radius:4px; background:color-mix(in srgb, #d97706 10%, var(--panel)); }
+  .render-warning.error { border-color:var(--err); background:color-mix(in srgb, var(--err) 9%, var(--panel)); }
+  .render-help { padding:10px 12px; color:var(--muted); font-size:12px; border-top:1px solid var(--border); }
+  .render-help a { color:var(--accent); }
+  .field-chips { display:flex; flex-wrap:wrap; gap:6px; min-height:30px; padding-top:2px; }
+  .field-chip { border:1px solid var(--border); border-radius:12px; background:var(--panel-2); padding:3px 8px; cursor:pointer; font-size:12px; }
+  .field-chip:disabled { opacity:.55; cursor:not-allowed; }
+  .render-input-tabs { display:flex; border-bottom:1px solid var(--border); }
+  .render-input-tabs button { height:32px; border:none; border-right:1px solid var(--border); background:var(--panel); padding:0 10px; cursor:pointer; }
+  .render-input-tabs button.active { box-shadow:inset 0 -2px 0 var(--accent); color:var(--accent); font-weight:600; }
+  .render-input-pane { display:none; }
+  .render-input-pane.active { display:block; }
+  .render-record-guid { display:flex; gap:6px; }
+  .render-record-guid input { flex:1; min-width:0; }
+  .lookup-btn { width:30px; padding:0; justify-content:center; flex:none; }
+  .lookup-btn:disabled { opacity:.45; cursor:not-allowed; }
+  .editor-menu-wrap { position:relative; }
+  .editor-menu { position:absolute; top:30px; right:0; z-index:20; width:280px; max-height:260px; overflow:auto; background:var(--panel); border:1px solid var(--border); border-radius:6px; box-shadow:var(--shadow); padding:4px; }
+  .editor-menu button { display:block; width:100%; border:none; border-radius:4px; background:transparent; text-align:left; padding:7px 8px; cursor:pointer; }
+  .editor-menu button:hover { background:var(--panel-2); }
+  .context-error { color:var(--err); font-size:11px; margin-top:4px; min-height:16px; }
+  .lookup-results { max-height:220px; overflow:auto; border:1px solid var(--border); border-radius:4px; }
+  .lookup-result { display:grid; grid-template-columns:1fr auto; gap:8px; width:100%; border:none; border-bottom:1px solid var(--border); background:var(--panel); padding:8px; text-align:left; cursor:pointer; }
+  .lookup-result:last-child { border-bottom:none; }
+  .lookup-result code { color:var(--muted); }
+  .render-frontmatter { border-top:1px solid var(--border); max-height:140px; overflow:auto; padding:8px 12px; }
+  .render-frontmatter pre { margin:0; white-space:pre-wrap; }
+  @media (max-width:1279px) {
+    .render-layout { grid-template-columns:minmax(230px,.95fr) minmax(280px,1.05fr); }
+  }
+  @media (max-width:800px) {
+    .render-layout { grid-template-columns:1fr; }
+  }
 </style>
 </head>
 <body>
@@ -337,37 +396,137 @@
 </div>
 
 <div class="testing-tool" id="render-template-tool" role="region" aria-label="RenderTemplate testing tool" hidden>
-  <div class="tool-toolbar" role="toolbar" aria-label="RenderTemplate actions">
-    <strong>Render a Liquid template</strong>
-    <span class="preview-label">Layout preview only · execution not implemented</span>
+  <div class="tool-toolbar render-toolbar" role="toolbar" aria-label="RenderTemplate actions">
+    <div class="render-modes" id="renderModes" role="tablist" aria-label="RenderTemplate mode">
+      <button type="button" role="tab" aria-selected="true" class="active" data-render-mode="simple">Simple</button>
+      <button type="button" role="tab" aria-selected="false" data-render-mode="record">Record</button>
+      <button type="button" role="tab" aria-selected="false" data-render-mode="web">Web resource</button>
+    </div>
+    <select id="renderSampleSelect" title="Load a mode-specific sample">
+      <option value="">— Choose a sample —</option>
+    </select>
+    <button class="btn" id="renderHelpBtn" type="button">Help</button>
     <div class="spacer"></div>
-    <button class="btn primary" type="button" disabled title="RenderTemplate execution is not implemented">▶ Run</button>
+    <button class="btn" id="renderSaveBtn" type="button" hidden>Save and publish</button>
+    <button class="btn primary" id="renderRunBtn" type="button" title="Render template (Ctrl+Enter)">▶ Run</button>
   </div>
-  <div class="template-workspace">
-    <div class="template-inputs">
-      <div class="template-panel">
-        <label for="renderTemplateSource">Template <span class="preview-label">Liquid · required</span></label>
-        <textarea id="renderTemplateSource" readonly spellcheck="false" aria-describedby="renderPreviewNotice">Hello {{name}}</textarea>
+  <div id="renderWarning" class="render-warning" hidden></div>
+  <dialog id="renderLookupDlg" aria-label="Record lookup">
+    <div class="dlg-head">Record lookup<div class="spacer"></div><button class="btn icon small" id="renderLookupClose" type="button" title="Close">✕</button></div>
+    <div class="dlg-body">
+      <div class="field">
+        <label for="renderLookupSearch">Search by display name</label>
+        <input type="text" id="renderLookupSearch" placeholder="Example: Contoso" />
+        <div class="help" id="renderLookupTable">Select a table first.</div>
       </div>
-      <div class="template-panel">
-        <label for="renderTemplateContext">Context <span class="preview-label">JSON · required</span></label>
-        <textarea id="renderTemplateContext" readonly spellcheck="false" aria-describedby="renderPreviewNotice">{
-  "name": "Cris"
-}</textarea>
+      <div class="lookup-results" id="renderLookupResults"></div>
+    </div>
+  </dialog>
+  <div class="render-layout">
+    <div class="render-left">
+      <div class="render-fields" id="renderFields">
+        <div class="field full" id="renderContextField">
+          <div class="render-context-head">
+            <label for="renderContext">Context <span class="preview-label">JSON object · required</span></label>
+            <button class="btn small" id="renderCopyContextBtn" type="button" title="Copy Context">Copy</button>
+          </div>
+          <textarea id="renderContext" spellcheck="false">{&#10;  "name": "Cris"&#10;}</textarea>
+          <div class="context-error" id="renderContextError"></div>
+        </div>
+        <div id="renderRecordTabs" hidden>
+          <div class="render-input-tabs" role="tablist" aria-label="Record inputs">
+            <button type="button" role="tab" aria-selected="true" class="active" data-render-input-tab="primary">Primary inputs</button>
+            <button type="button" role="tab" aria-selected="false" data-render-input-tab="additional">Additional Context</button>
+          </div>
+          <div class="render-input-pane active" data-render-input-pane="primary">
+            <div class="row2" style="padding:10px 0 0">
+              <div class="field" id="renderResourceField" hidden>
+                <label for="renderResourceSelect">Web resource unique name</label>
+                <select id="renderResourceSelect">
+                  <option value="">— Select a web resource —</option>
+                  <option value="csp_/templates/welcome.liquid">csp_/templates/welcome.liquid</option>
+                  <option value="csp_/templates/header.liquid">csp_/templates/header.liquid</option>
+                </select>
+              </div>
+              <div class="field" id="renderTableField">
+                <label for="renderTableSelect">Table logical name</label>
+                <select id="renderTableSelect">
+                  <option value="">— Select a table —</option>
+                  <option value="account">account</option>
+                  <option value="contact">contact</option>
+                </select>
+              </div>
+              <div class="field" id="renderRecordField">
+                <label for="renderRecordId">Record GUID</label>
+                <div class="render-record-guid">
+                  <input id="renderRecordId" type="text" placeholder="00000000-0000-0000-0000-000000000001" />
+                  <button class="btn lookup-btn" id="renderLookupBtn" type="button" title="Look up records" disabled aria-label="Look up record GUID">⌕</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="render-input-pane" data-render-input-pane="additional">
+            <div class="field" style="padding:10px 0 0">
+              <div class="render-context-head">
+                <label for="renderAdditionalContext">Additional Context <span class="preview-label">JSON object · optional</span></label>
+                <button class="btn small" id="renderCopyAdditionalContextBtn" type="button" title="Copy Additional Context">Copy</button>
+              </div>
+              <textarea id="renderAdditionalContext" spellcheck="false">{}</textarea>
+              <div class="context-error" id="renderAdditionalContextError"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="render-editors" id="renderEditors">
+        <div class="render-panel">
+          <div class="render-panel-head">
+            <label for="renderTemplateSource">Template</label>
+            <span class="preview-label">Liquid · required</span>
+            <div class="spacer"></div>
+            <button class="btn small" id="renderInsertFieldBtn" type="button">Insert Field</button>
+            <button class="btn small" id="renderInsertTagBtn" type="button">Insert Tag</button>
+            <div class="editor-menu-wrap">
+              <div class="editor-menu" id="renderInsertFieldMenu" hidden></div>
+            </div>
+            <div class="editor-menu-wrap">
+              <div class="editor-menu" id="renderInsertTagMenu" hidden></div>
+            </div>
+            <button class="btn small" id="renderCopyTemplateBtn" type="button" title="Copy Template">Copy</button>
+            <span class="preview-label" id="renderDraftLabel"></span>
+          </div>
+          <textarea id="renderTemplateSource" spellcheck="false">Hello {{ name }}</textarea>
+        </div>
       </div>
     </div>
-    <div class="template-panel" role="region" aria-label="Results">
-      <div class="panel-head">Results <span class="preview-label">Rendered text</span></div>
-      <div class="template-empty">
-        <strong>Not executed</strong>
-        <p id="renderPreviewNotice">This is a layout-only preview of the RenderTemplate testing tool. Rendering and API execution are not implemented.</p>
+    <div class="render-result" role="region" aria-label="RenderTemplate results">
+      <div class="render-panel-head">
+        <span>Results</span>
+        <span class="preview-label" id="renderResultLabel">No request yet</span>
       </div>
+      <div class="out-toolbar">
+        <div class="seg" id="renderViewSeg">
+          <button type="button" class="active" data-render-view="text">Text</button>
+          <button type="button" data-render-view="html">HTML</button>
+          <button type="button" data-render-view="json">JSON</button>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn small" id="renderCopyBtn" type="button">Copy</button>
+      </div>
+      <div class="render-meta" id="renderMeta">Idle</div>
+      <div class="render-output" id="renderOutput"><div class="render-empty">Run a template to see its result.</div></div>
+      <div class="render-frontmatter" id="renderFrontMatter" hidden></div>
     </div>
   </div>
-  <footer>
-    <span>● Layout preview – execution not implemented</span>
+  <footer id="renderStatus">
+    <span id="renderStatusState">● Idle</span>
+    <span class="sep">|</span>
+    <span id="renderStatusMode">Mode: Simple</span>
+    <span class="sep">|</span>
+    <span id="renderStatusDuration">Duration: –</span>
+    <span class="sep">|</span>
+    <span id="renderStatusResult">Result: –</span>
     <div class="spacer"></div>
-    <span>Custom API: csp_Templates_RenderTemplate (unbound action)</span>
+    <span id="renderStatusApi">Custom API: csp_Templates_RenderDataverseTemplate</span>
   </footer>
 </div>
 </div>
@@ -980,6 +1139,581 @@ $("formatBtn").onclick = () => {
   } else if (editor) editor.getAction("editor.action.formatDocument")?.run();
 };
 
+/* ---------------- RenderTemplate mock workflow ---------------- */
+const renderState = {
+  mode: "simple",
+  view: "text",
+  running: false,
+  saving: false,
+  publishing: false,
+  requestCounter: 0,
+  drafts: {
+    simple: { template: "Hello {{ name }}", context: '{\n  "name": "Cris"\n}' },
+    record: { template: "Hello {{ name }}", table: "", recordId: "", context: "{}" },
+    web: { template: "Hello {{ name }}", resource: "", table: "", recordId: "", context: "{}", published: "Hello {{ name }}", dirty: false, saveSucceeded: false, publishedRevision: 1 }
+  },
+  result: null,
+  resultMode: null,
+  metadataRequest: 0
+};
+
+const renderSamples = {
+  simple: [
+    { label: "Hello with object context", template: "Hello {{ name }}", context: '{\n  "name": "Cris"\n}' },
+    { label: "Environment tag", template: "Environment: {% _envVar new_MyEnvironmentVariable %}", context: "{}" },
+    { label: "HTML and JSON", template: "<h1>Hello {{ name }}</h1>\n<img src=\"x\" onerror=\"alert('unsafe')\">", context: '{\n  "name": "Cris"\n}' }
+  ],
+  record: [
+    { label: "Account record", template: "Account: {{ name }}\nOverride: {{ name }}", table: "account", recordId: "00000000-0000-0000-0000-000000000001", context: '{\n  "name": "Override"\n}' },
+    { label: "Fetch account names", template: "{% fetchxml accounts %}\n<fetch><entity name='account'><attribute name='name'/></entity></fetch>\n{% endfetchxml %}\n{% for account in accounts.results.entities %}{{ account.name }}{% endfor %}", table: "account", recordId: "00000000-0000-0000-0000-000000000001", context: "{}" }
+  ],
+  web: [
+    { label: "Welcome resource", resource: "csp_/templates/welcome.liquid", table: "account", recordId: "00000000-0000-0000-0000-000000000001", context: '{\n  "name": "Cris"\n}', template: "---\ntitle: Welcome {{ name }}\nbody: Hello {{ name }}\n---\n<h1>Welcome {{ name }}</h1>" },
+    { label: "Header resource", resource: "csp_/templates/header.liquid", table: "contact", recordId: "00000000-0000-0000-0000-000000000002", context: "{}", template: "---\ntitle: Header\n---\n<header>{{ name }}</header>" }
+  ]
+};
+
+const renderMetadata = {
+  account: ["Name (name)", "Account Number (accountnumber)", "Revenue (revenue)", "Email Address (emailaddress1)"],
+  contact: ["Full Name (fullname)", "First Name (firstname)", "Email (emailaddress1)", "Telephone (telephone1)"]
+};
+
+const renderResourceContent = {
+  "csp_/templates/welcome.liquid": "---\ntitle: Welcome {{ name }}\nbody: Hello {{ name }}\n---\n<h1>Welcome {{ name }}</h1>",
+  "csp_/templates/header.liquid": "---\ntitle: Header\n---\n<header>{{ name }}</header>"
+};
+
+function renderGetState() { return renderState.drafts[renderState.mode]; }
+function isValidGuid(v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v.trim()); }
+
+function renderSetWarning(message, error = false) {
+  const el = $("renderWarning");
+  el.hidden = !message;
+  el.textContent = message || "";
+  el.classList.toggle("error", error);
+}
+
+function renderPopulateSamples() {
+  const select = $("renderSampleSelect");
+  select.innerHTML = '<option value="">— Choose a sample —</option>';
+  renderSamples[renderState.mode].forEach((sample, i) => select.insertAdjacentHTML("beforeend", `<option value="${i}">${esc(sample.label)}</option>`));
+  select.value = "";
+}
+
+function renderLoadMode(mode, preserveFocus = true) {
+  if (!Object.hasOwn(renderState.drafts, mode)) return;
+  renderState.mode = mode;
+  document.querySelectorAll("#renderModes button").forEach(b => {
+    const active = b.dataset.renderMode === mode;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", String(active));
+  });
+  const s = renderGetState();
+  $("renderTemplateSource").value = s.template;
+  $("renderContext").value = s.context;
+  $("renderAdditionalContext").value = s.context;
+  $("renderContextField").hidden = mode !== "simple";
+  $("renderRecordTabs").hidden = mode === "simple";
+  $("renderResourceField").hidden = mode !== "web";
+  $("renderLookupBtn").disabled = !s.table;
+  $("renderEditors").classList.toggle("context-hidden", mode === "simple");
+  $("renderSaveBtn").hidden = mode !== "web";
+  $("renderTableSelect").value = s.table || "";
+  $("renderRecordId").value = s.recordId || "";
+  $("renderResourceSelect").value = s.resource || "";
+  renderPopulateSamples();
+  renderRefreshFields();
+  renderRefreshDraftLabel();
+  renderSetWarning("");
+  $("renderStatusMode").textContent = "Mode: " + ({ simple: "Simple", record: "Record", web: "Web resource" }[mode]);
+  $("renderStatusApi").textContent = mode === "simple"
+    ? "Custom API: csp_Templates_RenderTemplate"
+    : mode === "record"
+      ? "Custom API: csp_Templates_RenderDataverseTemplate"
+      : "Custom API: csp_Templates_RenderWebResourceTemplate";
+  if (preserveFocus) $("renderTemplateSource").focus();
+}
+
+function renderSaveCurrentInputs() {
+  const s = renderGetState();
+  s.template = $("renderTemplateSource").value;
+  s.context = renderState.mode === "simple"
+    ? $("renderContext").value
+    : $("renderAdditionalContext").value;
+  if (renderState.mode !== "simple") {
+    s.table = $("renderTableSelect").value;
+    s.recordId = $("renderRecordId").value;
+  }
+  if (renderState.mode === "web") s.resource = $("renderResourceSelect").value;
+  renderRefreshDraftLabel();
+}
+
+function renderRefreshDraftLabel() {
+  const s = renderGetState();
+  $("renderDraftLabel").textContent = renderState.mode === "web" && s.dirty
+    ? "Dirty draft"
+    : renderState.mode === "web" && s.resource
+      ? "Draft loaded"
+      : "";
+}
+
+function renderRefreshFields() {
+  // Field choices are generated dynamically by Insert Field.
+  return;
+}
+
+function renderParseObject(text, label, optional) {
+  if (!text.trim()) return optional ? null : { error: `${label} is required as a JSON object.` };
+  try {
+    const value = JSON.parse(text);
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return { error: `${label} must be a JSON object, not an array or scalar.` };
+    return { value };
+  } catch (e) {
+    return { error: `${label} is invalid JSON: ${e.message}` };
+  }
+}
+
+function renderValidate() {
+  const s = renderGetState();
+  $("renderContextError").textContent = "";
+  $("renderAdditionalContextError").textContent = "";
+  if (!s.template.trim()) return "Template is required.";
+  if (renderState.mode === "simple") {
+    const parsed = renderParseObject($("renderContext").value, "Context", false);
+    if (parsed.error) {
+      $("renderContextError").textContent = parsed.error;
+      return parsed.error;
+    }
+  } else {
+    const table = $("renderTableSelect").value;
+    const guid = $("renderRecordId").value;
+    if (!table) return "Select a table logical name.";
+    if (!guid.trim()) return "Record GUID is required.";
+    if (!isValidGuid(guid)) return "Record GUID must be a valid GUID.";
+    if (renderState.mode === "web" && !$("renderResourceSelect").value) return "Select a Dataverse web resource.";
+    const parsed = renderParseObject($("renderAdditionalContext").value, "Additional Context", true);
+    if (parsed.error) {
+      $("renderAdditionalContextError").textContent = parsed.error;
+      return parsed.error;
+    }
+  }
+  return "";
+}
+
+function renderSetStatus(kind, mode = renderState.mode, duration = null, resultSize = null) {
+  const footer = $("renderStatus");
+  footer.className = kind === "running" ? "running" : kind === "failure" ? "failed" : "";
+  $("renderStatusState").textContent = kind === "idle" ? "● Idle" : kind === "running" ? "⟳ Running…" : kind === "success" ? "✔ Succeeded" : "✖ Failed";
+  $("renderStatusDuration").textContent = duration == null ? "Duration: –" : `Duration: ${duration} ms`;
+  $("renderStatusResult").textContent = resultSize == null ? "Result: –" : `Result: ${resultSize} chars`;
+  $("renderStatusMode").textContent = "Mode: " + ({ simple: "Simple", record: "Record", web: "Web resource" }[mode]);
+}
+
+function renderFrontMatter(text) {
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) return { front: "", body: text };
+  return { front: match[1].trim(), body: text.slice(match[0].length).trimStart() };
+}
+
+function renderMockTemplate(template, context) {
+  let output = template;
+  Object.entries(context).forEach(([key, value]) => {
+    output = output.replaceAll(`{{ ${key} }}`, String(value)).replaceAll(`{{${key}}}`, String(value));
+  });
+  output = output.replace(/\{%[^%]*%\}/g, "[Dataverse tag rendered]");
+  return output;
+}
+
+function renderRun() {
+  if (activeTool !== "render-template" || renderState.running || renderState.saving || renderState.publishing) return;
+  renderSaveCurrentInputs();
+  const s = renderGetState();
+  const error = renderValidate();
+  if (error) {
+    renderState.result = null;
+    $("renderResultLabel").textContent = "Validation failure";
+    renderSetWarning(error, true);
+    renderSetStatus("failure");
+    renderOutputError(error);
+    return;
+  }
+  const submittedMode = renderState.mode;
+  const requestId = ++renderState.requestCounter;
+  const submittedTemplate = submittedMode === "web" ? s.published : s.template;
+  const contextText = submittedMode === "simple" ? $("renderContext").value : $("renderAdditionalContext").value;
+  const contextResult = renderParseObject(contextText, submittedMode === "simple" ? "Context" : "Additional Context", submittedMode !== "simple");
+  const context = contextResult.value || {};
+  renderState.running = true;
+  renderState.result = null;
+  $("renderResultLabel").textContent = `Pending · Request ${requestId}`;
+  renderSetWarning(submittedMode === "web" && s.dirty
+    ? "Warning: this run uses the published resource content, not the dirty local draft."
+    : "");
+  renderSetStatus("running", submittedMode);
+  $("renderRunBtn").disabled = true;
+  $("renderRunBtn").textContent = "Running…";
+  $("renderOutput").innerHTML = '<div class="render-empty">Rendering…</div>';
+  $("renderFrontMatter").hidden = true;
+  $("renderMeta").textContent = `Request ${requestId} · ${submittedMode === "simple" ? "Simple" : submittedMode === "record" ? "Record" : "Web resource"}`;
+  const started = performance.now();
+
+  setTimeout(() => {
+    if (requestId !== renderState.requestCounter) return;
+    const duration = Math.round(performance.now() - started);
+    renderState.running = false;
+    $("renderRunBtn").disabled = false;
+    $("renderRunBtn").textContent = "▶ Run";
+    const fail = (submittedMode === "record" || submittedMode === "web") && context._serviceError;
+    if (fail) {
+      renderState.result = null;
+      renderState.resultMode = submittedMode;
+      renderSetWarning(context._serviceError, true);
+      renderSetStatus("failure", submittedMode, duration);
+      renderOutputError(context._serviceError);
+      return;
+    }
+    const rendered = renderMockTemplate(submittedTemplate, context);
+    const parsedFront = submittedMode === "web" ? renderFrontMatter(rendered) : { front: "", body: rendered };
+    const resultsText = submittedMode === "web" ? parsedFront.body : rendered;
+    renderState.result = {
+      id: requestId,
+      mode: submittedMode,
+      results: resultsText,
+      frontMatter: parsedFront.front,
+      template: submittedTemplate,
+      context: structuredClone(context),
+      resource: submittedMode === "web" ? s.resource : null,
+      table: submittedMode === "simple" ? null : $("renderTableSelect").value,
+      recordId: submittedMode === "simple" ? null : $("renderRecordId").value
+    };
+    renderState.resultMode = submittedMode;
+    $("renderResultLabel").textContent = `${submittedMode === "web" ? "Resource " + s.resource : "Mode " + submittedMode} · Request ${requestId}`;
+    $("renderMeta").textContent = `Request ${requestId} · ${submittedMode === "simple" ? "Simple" : submittedMode === "record" ? "Record" : "Web resource"} · ${duration} ms`;
+    renderSetStatus("success", submittedMode, duration, resultsText.length);
+    renderDisplayResult();
+  }, 650);
+}
+
+function renderCopyEditorText(text, successMessage) {
+  if (!navigator.clipboard) {
+    toast("Copy not permitted");
+    return;
+  }
+  navigator.clipboard.writeText(text).then(
+    () => toast(successMessage),
+    () => toast("Copy not permitted")
+  );
+}
+
+function renderInsertAtCursor(snippet) {
+  const ta = $("renderTemplateSource");
+  const start = ta.selectionStart ?? ta.value.length;
+  const end = ta.selectionEnd ?? start;
+  ta.setRangeText(snippet, start, end, "end");
+  ta.focus();
+  renderSaveCurrentInputs();
+  if (renderState.mode === "web") {
+    renderState.drafts.web.dirty = ta.value !== renderState.drafts.web.published;
+    renderRefreshDraftLabel();
+  }
+}
+
+function renderOpenLookup() {
+  const table = $("renderTableSelect").value;
+  if (!table) return;
+  $("renderLookupTable").textContent = `Searching display name in ${table}`;
+  $("renderLookupSearch").value = "";
+  renderLookupResults("");
+  $("renderLookupDlg").showModal();
+  $("renderLookupSearch").focus();
+}
+
+function renderLookupResults(query) {
+  const table = $("renderTableSelect").value;
+  const records = table === "contact"
+    ? [{ name: "Ada Lovelace", guid: "00000000-0000-0000-0000-000000000002" }, { name: "Grace Hopper", guid: "00000000-0000-0000-0000-000000000003" }]
+    : [{ name: "Contoso", guid: "00000000-0000-0000-0000-000000000001" }, { name: "Fabrikam", guid: "00000000-0000-0000-0000-000000000004" }];
+  const filtered = records.filter(r => r.name.toLowerCase().includes(query.trim().toLowerCase()));
+  $("renderLookupResults").innerHTML = filtered.length
+    ? filtered.map(r => `<button type="button" class="lookup-result" data-guid="${esc(r.guid)}"><span>${esc(r.name)}</span><code>${esc(r.guid)}</code></button>`).join("")
+    : '<div class="template-empty">No example records match this search.</div>';
+  $("renderLookupResults").querySelectorAll(".lookup-result").forEach(button => button.onclick = () => {
+    $("renderRecordId").value = button.dataset.guid;
+    renderSaveCurrentInputs();
+    $("renderLookupDlg").close();
+    $("renderRecordId").focus();
+  });
+}
+
+function renderFieldMenuItems() {
+  const items = [];
+  const table = $("renderTableSelect").value;
+  (renderMetadata[table] || []).forEach(label => {
+    const match = label.match(/\(([^)]+)\)$/);
+    if (match) items.push({ label, snippet: `{{ ${match[1]} }}` });
+  });
+  const contextText = renderState.mode === "simple" ? $("renderContext").value : $("renderAdditionalContext").value;
+  const parsed = renderParseObject(contextText, "Context", renderState.mode !== "simple");
+  if (parsed.value) {
+    Object.keys(parsed.value).sort().forEach(key => items.push({ label: `Context: ${key}`, snippet: `{{ ${key} }}` }));
+  }
+  return items;
+}
+
+function renderTagMenuItems() {
+  return [
+    { label: "_envVar", snippet: "{% _envVar new_MyEnvironmentVariable %}" },
+    { label: "_orgDetails", snippet: "{% _orgDetails FriendlyName %}" },
+    { label: "_orgUrl", snippet: "{% _orgUrl %}" },
+    { label: "_appUrl", snippet: "{% _appUrl my_canvas_app_name %}" },
+    { label: "_appName", snippet: "{% _appName my_canvas_app_name %}" },
+    { label: "_webResource", snippet: "{% _webResource 'csp_/templates/header.liquid' %}" },
+    { label: "FetchXML", snippet: "{% fetchxml accounts %}\n<fetch><entity name=\"account\"><attribute name=\"name\" /></entity></fetch>\n{% endfetchxml %}" },
+    { label: "FetchXML loop", snippet: "{% for account in accounts.results.entities %}{{ account.name }}{% endfor %}" }
+  ];
+}
+
+function renderBuildMenu(menuId, items) {
+  const menu = $(menuId);
+  menu.innerHTML = items.length
+    ? items.map((item, i) => `<button type="button" data-render-menu-index="${i}">${esc(item.label)}</button>`).join("")
+    : '<div class="template-empty">No fields or context keys available.</div>';
+  menu.querySelectorAll("button").forEach((button, i) => button.onclick = () => {
+    renderInsertAtCursor(items[i].snippet);
+    menu.hidden = true;
+  });
+  menu.hidden = false;
+}
+
+function renderOutputError(message) {
+  $("renderOutput").innerHTML = `<div class="parse-error">${esc(message)}</div>`;
+  $("renderFrontMatter").hidden = true;
+  $("renderMeta").textContent = "Request failed";
+  $("renderStatusResult").textContent = "Result: no successful output";
+}
+
+function renderSanitizeHtml(html) {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  template.content.querySelectorAll("script,style,link,meta,base,iframe,object,embed,form").forEach(el => el.remove());
+  template.content.querySelectorAll("*").forEach(el => {
+    [...el.attributes].forEach(attr => {
+      const name = attr.name.toLowerCase();
+      if (name.startsWith("on") || name === "formaction" || name === "srcdoc") el.removeAttribute(attr.name);
+      if (name === "href" || name === "src" || name === "srcset" || name === "poster") el.removeAttribute(attr.name);
+    });
+  });
+  return template.innerHTML;
+}
+
+function renderDisplayResult() {
+  const result = renderState.result;
+  if (!result) {
+    $("renderOutput").innerHTML = '<div class="render-empty">Run a template to see its result.</div>';
+    $("renderFrontMatter").hidden = true;
+    return;
+  }
+  const text = result.results;
+  if (renderState.view === "text") {
+    $("renderOutput").innerHTML = `<pre>${esc(text)}</pre>`;
+  } else if (renderState.view === "html") {
+    const sanitized = renderSanitizeHtml(text);
+    $("renderOutput").innerHTML = `<iframe sandbox="" title="Sanitized HTML preview" srcdoc="${esc(sanitized)}"></iframe>`;
+  } else {
+    try {
+      const parsed = JSON.parse(text);
+      $("renderOutput").innerHTML = `<pre>${esc(JSON.stringify(parsed, null, 2))}</pre>`;
+    } catch (e) {
+      $("renderOutput").innerHTML = `<div class="parse-error">Results is not valid JSON: ${esc(e.message)}</div><pre>${esc(text)}</pre>`;
+    }
+  }
+  const fm = $("renderFrontMatter");
+  if (result.mode === "web") {
+    fm.hidden = false;
+    fm.innerHTML = `<strong>Rendered FrontMatter</strong><pre>${result.frontMatter ? esc(result.frontMatter) : "No front matter returned."}</pre>`;
+  } else {
+    fm.hidden = true;
+  }
+}
+
+function renderLoadResource(confirmIfDirty = true) {
+  const resource = $("renderResourceSelect").value;
+  const s = renderState.drafts.web;
+  if (!resource) {
+    if (confirmIfDirty && s.dirty) renderSetWarning("Select a resource to continue replacing the current local draft.");
+    return;
+  }
+  if (confirmIfDirty && s.dirty && s.resource && s.resource !== resource) {
+    if (!window.confirm(`Replace the dirty draft for ${s.resource}? Unsaved local edits will be lost.`)) {
+      $("renderResourceSelect").value = s.resource;
+      return;
+    }
+  }
+  s.resource = resource;
+  s.template = renderResourceContent[resource] || "";
+  s.published = s.template;
+  s.dirty = false;
+  s.saveSucceeded = false;
+  $("renderTemplateSource").value = s.template;
+  renderRefreshDraftLabel();
+  renderSetWarning(`Loaded published resource ${resource}. Local loading does not save or publish changes.`);
+}
+
+function renderApplySample(index) {
+  const sample = renderSamples[renderState.mode][Number(index)];
+  if (!sample) return;
+  if (renderState.mode === "web" && !$("renderResourceSelect").value) {
+    window.alert("Select a web resource before applying a Web resource sample.");
+    $("renderSampleSelect").value = "";
+    $("renderResourceSelect").focus();
+    return;
+  }
+  const s = renderGetState();
+  const hasDraft = s.template.trim() || s.context.trim() !== "{}";
+  if (hasDraft && !window.confirm("Replace the current inputs and any local edits with this sample?")) {
+    $("renderSampleSelect").value = "";
+    return;
+  }
+  if (renderState.mode === "simple") {
+    s.template = sample.template;
+    s.context = sample.context;
+    $("renderContext").value = sample.context;
+  } else if (renderState.mode === "record") {
+    s.template = sample.template;
+    s.table = sample.table;
+    s.recordId = sample.recordId;
+    s.context = sample.context;
+  } else {
+    s.template = sample.template;
+    s.published = renderResourceContent[sample.resource] || s.template;
+    s.resource = sample.resource;
+    s.table = sample.table;
+    s.recordId = sample.recordId;
+    s.context = sample.context;
+    s.dirty = false;
+  }
+  renderLoadMode(renderState.mode, false);
+  toast(`Loaded sample: ${sample.label}`);
+  $("renderSampleSelect").value = "";
+}
+
+function renderSaveAndPublish() {
+  if (renderState.mode !== "web" || renderState.saving || renderState.publishing) return;
+  renderSaveCurrentInputs();
+  const s = renderState.drafts.web;
+  if (!s.resource) { renderSetWarning("Select a Dataverse web resource before saving.", true); return; }
+  if (!window.confirm(`Publishing will change ${s.resource} for other users. Save this draft and publish it?`)) return;
+  renderState.saving = true;
+  renderSetWarning("Saving the selected resource…");
+  $("renderSaveBtn").disabled = true;
+  $("renderRunBtn").disabled = true;
+  const savedRevision = $("renderTemplateSource").value;
+  setTimeout(() => {
+    const saveSuccess = s.resource !== "csp_/templates/header.liquid";
+    renderState.saving = false;
+    if (!saveSuccess) {
+      $("renderSaveBtn").disabled = false;
+      $("renderRunBtn").disabled = false;
+      s.saveSucceeded = false;
+      s.dirty = true;
+      renderSetWarning("Save failed; the draft is retained and was not confirmed published.", true);
+      return;
+    }
+    s.saveSucceeded = true;
+    renderSetWarning("Save succeeded. Publishing…");
+    renderState.publishing = true;
+    setTimeout(() => {
+      const publishSuccess = s.resource === "csp_/templates/welcome.liquid";
+      renderState.publishing = false;
+      $("renderSaveBtn").disabled = false;
+      $("renderRunBtn").disabled = false;
+      if (!publishSuccess) {
+        s.dirty = true;
+        renderSetWarning("Save succeeded, but publish failed. Saved changes are not confirmed published; retry publication.", true);
+      } else {
+        s.published = savedRevision;
+        s.template = $("renderTemplateSource").value;
+        s.dirty = s.template !== s.published;
+        s.saveSucceeded = false;
+        s.publishedRevision++;
+        renderSetWarning(s.dirty
+          ? "Publication succeeded for the saved revision, but newer local edits remain dirty."
+          : "Publication succeeded. The published resource is now eligible for Run.");
+        renderRefreshDraftLabel();
+      }
+    }, 650);
+  }, 650);
+}
+
+document.querySelectorAll("#renderModes button").forEach(button => button.onclick = () => renderLoadMode(button.dataset.renderMode));
+document.querySelectorAll("[data-render-input-tab]").forEach(button => button.onclick = () => {
+  const tab = button.dataset.renderInputTab;
+  document.querySelectorAll("[data-render-input-tab]").forEach(b => {
+    const active = b === button;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll("[data-render-input-pane]").forEach(pane => pane.classList.toggle("active", pane.dataset.renderInputPane === tab));
+});
+$("renderTemplateSource").addEventListener("input", () => {
+  renderSaveCurrentInputs();
+  if (renderState.mode === "web") {
+    renderState.drafts.web.dirty = $("renderTemplateSource").value !== renderState.drafts.web.published;
+    renderRefreshDraftLabel();
+  }
+});
+$("renderContext").addEventListener("input", () => {
+  renderSaveCurrentInputs();
+  const parsed = renderParseObject($("renderContext").value, "Context", false);
+  $("renderContextError").textContent = parsed.error || "";
+});
+$("renderAdditionalContext").addEventListener("input", () => {
+  renderSaveCurrentInputs();
+  const parsed = renderParseObject($("renderAdditionalContext").value, "Additional Context", true);
+  $("renderAdditionalContextError").textContent = parsed.error || "";
+});
+$("renderTableSelect").addEventListener("change", () => {
+  renderSaveCurrentInputs();
+  renderRefreshFields();
+  $("renderLookupBtn").disabled = !$("renderTableSelect").value;
+  if (!$("renderTableSelect").value) $("renderRecordId").value = "";
+});
+$("renderRecordId").addEventListener("input", renderSaveCurrentInputs);
+$("renderResourceSelect").addEventListener("change", () => renderLoadResource(true));
+$("renderLookupBtn").onclick = renderOpenLookup;
+$("renderLookupClose").onclick = () => $("renderLookupDlg").close();
+$("renderLookupSearch").addEventListener("input", e => renderLookupResults(e.target.value));
+$("renderInsertFieldBtn").onclick = () => {
+  $("renderInsertTagMenu").hidden = true;
+  renderBuildMenu("renderInsertFieldMenu", renderFieldMenuItems());
+};
+$("renderInsertTagBtn").onclick = () => {
+  $("renderInsertFieldMenu").hidden = true;
+  renderBuildMenu("renderInsertTagMenu", renderTagMenuItems());
+};
+$("renderSampleSelect").onchange = e => { if (e.target.value !== "") renderApplySample(e.target.value); };
+$("renderRunBtn").onclick = renderRun;
+$("renderSaveBtn").onclick = renderSaveAndPublish;
+$("renderHelpBtn").onclick = () => window.open("https://github.com/creativityspark/spark-code/blob/main/templates.md", "_blank", "noopener");
+$("renderCopyTemplateBtn").onclick = () => renderCopyEditorText($("renderTemplateSource").value, "Template copied");
+$("renderCopyContextBtn").onclick = () => renderCopyEditorText($("renderContext").value, "Context copied");
+$("renderCopyAdditionalContextBtn").onclick = () => renderCopyEditorText($("renderAdditionalContext").value, "Additional Context copied");
+$("renderCopyBtn").onclick = () => {
+  if (!renderState.result) return;
+  navigator.clipboard?.writeText(renderState.result.results).then(() => toast("Results copied"), () => toast("Copy not permitted"));
+};
+document.querySelectorAll("#renderViewSeg button").forEach(button => button.onclick = () => {
+  renderState.view = button.dataset.renderView;
+  document.querySelectorAll("#renderViewSeg button").forEach(b => b.classList.toggle("active", b === button));
+  renderDisplayResult();
+});
+document.addEventListener("keydown", e => {
+  if (activeTool === "render-template" && (e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    renderRun();
+  }
+});
+
 /* ---------------- Init ---------------- */
 if (window.matchMedia("(prefers-color-scheme: dark)").matches) toggleTheme();
 seedHistory();
@@ -991,6 +1725,7 @@ renderProblems([], false);
 renderLogs(null, null);
 showBottom("problems");
 renderOutput();
+renderLoadMode("simple", false);
 initMonaco();
 if (window.innerWidth < 1280) {
   $("main").classList.add("history-collapsed");
