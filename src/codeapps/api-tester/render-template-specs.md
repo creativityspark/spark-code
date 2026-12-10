@@ -3,15 +3,21 @@
 ## 1. Scope and status
 
 This specifies a future Liquid tester in Spark Code Tester, not an implementation report. The production
-`RenderTemplateTool` is currently empty. The layout-only [mockup](./mockup.html) is a visual reference, not
-working execution behavior; its disabled Run and preview messages do not define the intended tester.
+`RenderTemplateTool` is currently empty. The [mockup](./mockup.html) is an interactive visual reference with
+simulated execution behavior; it does not define live Dataverse calls or implementation completion.
 The [shared specification](./specs.md) owns the header, environment, theme and tool lifecycle.
 Use [templates.md](../../../templates.md) and the existing API registrations and plugins as the contract.
 
 The tool has three explicitly labelled modes: **Simple**, **Record** and **Web resource**. Each owns its
-inputs, draft and results; switching modes must not silently discard them. The Simple layout follows the
-reference: Run above the workspace, editable Liquid template and JSON context stacked on the left, and
-rendered result on the right. Keep controls usable at the shared shell's supported widths and in both themes.
+inputs, draft and results; switching modes must not silently discard them. Run is above the workspace and
+the rendered result remains to the right.
+
+- **Simple:** context occupies the full upper portion of the left workspace; the template editor is below it.
+- **Record and Web resource:** a tabbed input area above the template editor contains primary inputs on one
+  tab and `Additional Context` on a second tab. The primary tab contains Table, Record GUID and, for Web resource,
+  the Web resource selector.
+
+Keep controls usable at the shared shell's supported widths and in both themes.
 
 ## 2. Mode contracts
 
@@ -21,11 +27,10 @@ Required below means required by this tester, even where an API permits omission
 ### 2.1 Simple
 
 - Inputs: editable, nonempty `Template` and a JSON **object** context (initially `{}`).
-- Run calls the unbound `csp_Templates_RenderDataverseTemplate` with `Template` and the JSON text as
-  `AdditionalContext`; omit `RecordId` and `RecordType`. Display its string `Results`.
+- Label the context editor `Context`.
+- Run calls the unbound `csp_Templates_RenderTemplate` with `Template` and the JSON text as `Context`.
+  Omit `RecordId` and `RecordType`. Display its string `Results`.
 - Example: `Hello {{ name }}` and `{"name":"Cris"}` produce `Hello Cris` on a successful call.
-  The plain `csp_Templates_RenderTemplate` action accepts `Context` instead, but lacks Dataverse special tags
-  and must not be used for this mode.
 
 ### 2.2 Record
 
@@ -78,8 +83,9 @@ sample. Use clearly labelled example identifiers that users can replace with rec
 Before a sample replaces any current inputs or edits, confirm the potential loss; cancellation leaves all
 inputs unchanged.
 
-All modes support Dataverse special tags because they use the Dataverse-aware actions. Provide discoverable
-syntax/help linked to [special tags](../../../templates.md#special-tags), including:
+Record and Web resource support Dataverse special tags because they use Dataverse-aware actions. Simple uses
+the plain action and does not represent Dataverse tag support unless the API contract says it is available.
+Provide discoverable syntax/help linked to [special tags](../../../templates.md#special-tags), including:
 
 ```liquid
 {% _envVar new_MyEnvironmentVariable %}
@@ -108,11 +114,32 @@ Refresh the list when the table changes, avoid applying stale metadata responses
 metadata or permission failures without claiming an empty table has no fields. An insertion changes only
 the draft, including in Web resource mode.
 
+### Record lookup and template insertion
+
+- Record and Web resource modes show a lookup icon beside **Record GUID**. The icon is disabled until a table
+  logical name is selected.
+- The lookup opens an accessible dialog with a search field. Search records using the selected table's display
+  name and return clearly mock/example identifiers in the mockup.
+- The template editor header provides **Insert Field** and **Insert Tag** toolbar buttons.
+- **Insert Field** lists table fields (display name plus logical name) and the first-level keys from the
+  current context JSON object. Selecting an item inserts `{{ logicalName }}` or `{{ key }}` at the current
+  cursor/selection.
+- **Insert Tag** lists all documented Liquid special tags and inserts the selected snippet at the current
+  cursor/selection.
+- The **Help** button opens
+  [spark-code/templates.md](https://github.com/creativityspark/spark-code/blob/main/templates.md) in a new tab.
+- Each text editor has a **Copy** button:
+  - The Template editor copies the current template draft.
+  - Simple mode copies the current `Context` text.
+  - Record and Web resource modes copy the current `Additional Context` text.
+- Copy operates on the in-memory editor text only; it does not save, publish, change the draft, or copy a result.
+
 ### Validation, execution and output
 
 - Validate required inputs before Run: nonempty template in Simple/Record, selected resource in Web resource,
-  and table logical name plus valid GUID in Record/Web resource. Parse JSON locally as an object, rejecting
-  invalid JSON, arrays, scalars and `null`, with an actionable error. Optional blank JSON is omitted.
+  and table logical name plus valid GUID in Record/Web resource. Context editors are multiline. Parse JSON
+  locally as an object, rejecting invalid JSON, arrays, scalars and `null`, with an actionable inline error.
+  Optional blank JSON is omitted.
   Keep inputs intact and do not send a request on validation failure.
 - Show the selected mode and request state (idle, running, success or failure); prevent overlapping runs.
   Surface service, permission, missing resource/record, Liquid, tag and network errors without treating them
@@ -145,16 +172,17 @@ ones rather than counting the empty component or mockup as completed functionali
 1. **Shell and draft foundation** (no dependencies): implement mode selector, labelled editors and Simple
    workspace layout with tool-owned state, theme and lifecycle. Verify keyboard navigation, 1024/1280 px
    layouts, mode/tool switching, draft/cursor retention, focus isolation and no unintended calls.
-2. **Simple execution** (depends on 1): integrate the Dataverse action and object validation, running/error
-   states and text results. Verify valid `AdditionalContext`, invalid JSON, failure, overlap prevention,
-   in-flight switching and a real authenticated tag render; confirm no plain RenderTemplate invocation.
+2. **Simple execution** (depends on 1): integrate `csp_Templates_RenderTemplate` and multiline object
+   validation, running/error states and text results. Verify valid `Context`, invalid JSON, failure, overlap
+   prevention, in-flight switching and a real authenticated render; confirm no Dataverse-aware action is used.
 3. **Shared samples and result viewers** (depends on 2): add mode-aware samples, overwrite confirmation,
    safe HTML and JSON inspection, and tag/filter help. Verify sample cancellation and replacement, valid and
    invalid JSON output, escaped text, inert malicious HTML and documented tag syntax. Exercise Simple now;
    verify Record and Web resource samples as those modes become available.
-4. **Record mode and metadata** (depends on 2–3): add record/context inputs, metadata-backed field insertion
-   and execution. Verify logical-name insertion at cursor, table changes/stale metadata, permission errors,
-   missing/invalid inputs, an authenticated record render and additional-context override.
+4. **Record mode and metadata** (depends on 2–3): add tabbed record/context inputs, metadata-backed field
+   insertion, record lookup and execution. Verify lookup disable/enable, search and selection, logical-name
+   insertion at cursor, table changes/stale metadata, permission errors, missing/invalid inputs, an
+   authenticated record render and additional-context override.
 5. **Web resource load and render** (depends on 3–4): select and load an editable resource, retain drafts,
    run the published resource and expose front matter. Verify load failures, dirty-run warning, cancellation
    of replacement, sample behavior without publication, published-versus-draft results, rendered front matter
