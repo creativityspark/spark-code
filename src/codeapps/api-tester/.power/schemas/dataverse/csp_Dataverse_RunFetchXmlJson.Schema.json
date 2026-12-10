@@ -1,0 +1,43 @@
+{
+  "name": "csp_Dataverse_RunFetchXmlJson",
+  "title": "csp_Dataverse_RunFetchXmlJson",
+  "type": "Microsoft.PowerApps/dataverseOperation",
+  "properties": {
+    "displayName": "csp_Dataverse_RunFetchXmlJson",
+    "swagger": {
+      "swagger": "2.0",
+      "info": {
+        "title": "csp_Dataverse_RunFetchXmlJson",
+        "version": "1.0"
+      },
+      "basePath": "/api/data/v9.2",
+      "paths": {
+        "/csp_Dataverse_RunFetchXmlJson": {
+          "post": {
+            "operationId": "csp_Dataverse_RunFetchXmlJson",
+            "parameters": [
+              {
+                "name": "FetchXml",
+                "in": "body",
+                "required": true,
+                "type": "string",
+                "x-ms-dataverse-type": "StringType",
+                "x-ms-csdl-type": "Edm.String"
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "Success",
+                "schema": {
+                  "type": "object",
+                  "x-ms-dataverse-type": "LookupType",
+                  "x-ms-csdl-type": "mscrm.csp_Dataverse_RunFetchXmlJsonResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

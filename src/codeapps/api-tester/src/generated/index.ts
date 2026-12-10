@@ -4,7 +4,22 @@
  */
 
 // Models
+export * as CommonModels from './models/CommonModels';
+export * as Csp_Dataverse_PublishWebResourceModel from './models/Csp_Dataverse_PublishWebResourceModel';
+export * as Csp_Dataverse_RunFetchXmlJsonModel from './models/Csp_Dataverse_RunFetchXmlJsonModel';
 export * as Csp_Other_RunCSharpModel from './models/Csp_Other_RunCSharpModel';
+export * as Csp_Templates_RenderDataverseTemplateModel from './models/Csp_Templates_RenderDataverseTemplateModel';
+export * as Csp_Templates_RenderTemplateModel from './models/Csp_Templates_RenderTemplateModel';
+export * as Csp_Templates_RenderWebResourceTemplateModel from './models/Csp_Templates_RenderWebResourceTemplateModel';
+export * as RetrieveMetadataChangesModel from './models/RetrieveMetadataChangesModel';
+export * as WebresourcesetModel from './models/WebresourcesetModel';
 
 // Services
+export * from './services/Csp_Dataverse_PublishWebResourceService';
+export * from './services/Csp_Dataverse_RunFetchXmlJsonService';
 export * from './services/Csp_Other_RunCSharpService';
+export * from './services/Csp_Templates_RenderDataverseTemplateService';
+export * from './services/Csp_Templates_RenderTemplateService';
+export * from './services/Csp_Templates_RenderWebResourceTemplateService';
+export * from './services/RetrieveMetadataChangesService';
+export * from './services/WebresourcesetService';

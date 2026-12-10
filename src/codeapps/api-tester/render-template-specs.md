@@ -2,8 +2,8 @@
 
 ## 1. Scope and status
 
-This specifies a future Liquid tester in Spark Code Tester, not an implementation report. The production
-`RenderTemplateTool` is currently empty. The [mockup](./mockup.html) is an interactive visual reference with
+This specifies the Liquid tester in Spark Code Tester. The production `RenderTemplateTool` implements all
+three modes (see §4 for status and the remaining authenticated checks). The [mockup](./mockup.html) is an interactive visual reference with
 simulated execution behavior; it does not define live Dataverse calls or implementation completion.
 The [shared specification](./specs.md) owns the header, environment, theme and tool lifecycle.
 Use [templates.md](../../../templates.md) and the existing API registrations and plugins as the contract.
@@ -66,7 +66,8 @@ Required below means required by this tester, even where an API permits omission
   success or failure. If save succeeds but publish fails, retain the draft and show that saved changes are
   not confirmed published; allow retry without claiming success. Do not clear the dirty/pending state until
   publication succeeds. Preserve edits made during an in-flight save; they remain dirty.
-- Before replacing a dirty draft by selecting/reloading a resource, request confirmation; cancellation keeps
+- Before replacing a dirty draft by selecting a resource (choosing the loaded resource again reloads it),
+  request confirmation; cancellation keeps
   the resource and draft unchanged. Detect or report concurrent changes rather than silently overwriting
   someone else's resource. Loading, saving and publishing require appropriate Dataverse permissions;
   show errors and retain the draft on failure.
@@ -85,7 +86,8 @@ inputs unchanged.
 
 Record and Web resource support Dataverse special tags because they use Dataverse-aware actions. Simple uses
 the plain action and does not represent Dataverse tag support unless the API contract says it is available.
-Provide discoverable syntax/help linked to [special tags](../../../templates.md#special-tags), including:
+Provide discoverable syntax for [special tags](../../../templates.md#special-tags) through **Insert Tag** and
+the **Help** button (no inline help strip under the editor), including:
 
 ```liquid
 {% _envVar new_MyEnvironmentVariable %}
@@ -116,10 +118,12 @@ the draft, including in Web resource mode.
 
 ### Record lookup and template insertion
 
-- Record and Web resource modes show a lookup icon beside **Record GUID**. The icon is disabled until a table
-  logical name is selected.
-- The lookup opens an accessible dialog with a search field. Search records using the selected table's display
-  name and return clearly mock/example identifiers in the mockup.
+- Record and Web resource modes render **Record GUID** as an accessible search combobox. With a known table it
+  lists the first 25 records (primary name plus GUID), or the first 25 whose primary name matches the typed
+  text; without one it explains that a table must be selected. A GUID can always be typed or pasted, and
+  choosing a record fills its GUID and closes the list.
+- The Web resource selector is a similar combobox: the typed text searches resources by name, the first 25
+  matches are shown, and choosing one closes the list and loads it.
 - The template editor header provides **Insert Field** and **Insert Tag** toolbar buttons.
 - **Insert Field** lists table fields (display name plus logical name) and the first-level keys from the
   current context JSON object. Selecting an item inserts `{{ logicalName }}` or `{{ key }}` at the current
@@ -145,7 +149,7 @@ the draft, including in Web resource mode.
   Surface service, permission, missing resource/record, Liquid, tag and network errors without treating them
   as successful output. Clear or clearly mark stale results on a new request or failure. Keep the submitted
   mode and inputs associated with each response even if the user switches modes or tools while it runs.
-- Provide **Text**, **HTML** and **JSON** views of `Results` in all modes. Text is escaped, read-only and
+- Provide **HTML** (selected by default), **Text** and **JSON** views of `Results` in all modes. Text is escaped, read-only and
   preserves the returned string. HTML is an inert, sanitized preview: no scripts, event handlers, forms,
   navigation or external resource/network loading; use an isolated sandbox without script or same-origin
   privileges, and never inject raw returned HTML into the app DOM. Make clear that the preview may omit
@@ -166,8 +170,11 @@ and environment/tool-scoped, with visible storage errors.
 
 ## 4. Delivery Plan
 
-All tasks below are **pending**. Each checkpoint is independently testable; later tasks build on earlier
-ones rather than counting the empty component or mockup as completed functionality.
+**Status:** tasks 1–7 are **implemented**. Unit tests, lint, build and headless layout/theme checks pass.
+The checks that require an authenticated Local Play session are **pending verification**: real renders in all
+modes (including FrontMatter), metadata loading, record lookup, web resource save/publish/retry and concurrency,
+and permission-denied errors. See the [README](./README.md#specifications) for the list.
+Each checkpoint is independently testable; later tasks build on earlier ones.
 
 1. **Shell and draft foundation** (no dependencies): implement mode selector, labelled editors and Simple
    workspace layout with tool-owned state, theme and lifecycle. Verify keyboard navigation, 1024/1280 px
