@@ -1,0 +1,122 @@
+name: PR assemblies validation
+
+on:
+  pull_request:
+    paths:
+      - 'src/assemblies/**'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Disconnected tests and package
+    runs-on: windows-latest
+    steps:
+      - name: Check out PR merge commit
+        uses: actions/checkout@v4
+        with:
+          path: current
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out target commit for coverage baseline
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+
+      - name: Install NuGet CLI
+        uses: NuGet/setup-nuget@v2
+
+      - name: Install coverage collector
+        shell: pwsh
+        run: |
+          dotnet tool install dotnet-coverage --tool-path "$env:RUNNER_TEMP/coverage-tool" --version 17.14.1
+          if ($LASTEXITCODE -ne 0) { throw 'Installing dotnet-coverage failed.' }
+
+      - name: Verify disconnected test boundary
+        shell: pwsh
+        working-directory: current
+        run: |
+          if (Test-Path Env:DATAVERSE_CONNECTION_STRING_TESTS) {
+            throw 'DATAVERSE_CONNECTION_STRING_TESTS must not be configured in the PR job.'
+          }
+          $patterns = '\b(Context|ServiceClient|IOrganizationService|HttpClient|WebRequest|WebClient)\b|DATAVERSE_CONNECTION_STRING_TESTS'
+          $matches = Get-ChildItem src/assemblies/SparkCode.Tests -Filter '*.cs' -Recurse |
+            Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' } |
+            Select-String -Pattern $patterns
+          if ($matches) {
+            $matches | ForEach-Object { Write-Host $_ }
+            throw 'SparkCode.Tests must not use live services or credentials.'
+          }
+
+      - name: Restore, build and collect coverage
+        shell: pwsh
+        run: |
+          foreach ($tree in @('baseline', 'current')) {
+            Push-Location $tree
+            try {
+              nuget restore src/assemblies/SparkCode.sln
+              if ($LASTEXITCODE -ne 0) { throw "NuGet restore failed for $tree." }
+              dotnet build src/assemblies/SparkCode.sln --configuration Release --no-restore
+              if ($LASTEXITCODE -ne 0) { throw "Release build failed for $tree." }
+              $results = Join-Path $env:GITHUB_WORKSPACE "results/$tree"
+              New-Item -ItemType Directory -Force $results | Out-Null
+              $env:TEST_RESULTS = $results
+              $testScript = @'
+          dotnet test src/assemblies/SparkCode.Tests/SparkCode.Tests.csproj --configuration Release --no-restore --no-build --logger 'trx;LogFileName=unit.trx' --results-directory $env:TEST_RESULTS
+          $code = $LASTEXITCODE
+          Set-Content -Path (Join-Path $env:TEST_RESULTS 'exitcode.txt') -Value $code
+          exit $code
+          '@
+              $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($testScript))
+              $testCommand = "pwsh -NoProfile -EncodedCommand $encoded"
+              & "$env:RUNNER_TEMP/coverage-tool/dotnet-coverage.exe" collect $testCommand --settings "$env:GITHUB_WORKSPACE/current/.github/scripts/collector.settings.xml" --output-format cobertura --output "$results/coverage.xml"
+              if ($LASTEXITCODE -ne 0) { throw "Coverage collection failed for $tree." }
+              $testExit = Join-Path $results 'exitcode.txt'
+              if (-not (Test-Path $testExit) -or (Get-Content -Raw $testExit).Trim() -ne '0') {
+                throw "Disconnected tests failed or did not finish for $tree."
+              }
+              $trx = Join-Path $results 'unit.trx'
+              if (-not (Test-Path $trx)) { throw "Missing test results for $tree." }
+              [xml]$result = Get-Content -Raw $trx
+              $counters = $result.TestRun.ResultSummary.Counters
+              if (-not $counters -or [int]$counters.total -eq 0) { throw "No tests ran for $tree." }
+              if ($result.TestRun.ResultSummary.outcome -ne 'Completed' -or [int]$counters.failed -ne 0 -or [int]$counters.error -ne 0) {
+                throw "Test results indicate failure for $tree."
+              }
+              $skipped = @($result.TestRun.Results.UnitTestResult | Where-Object { $_.outcome -eq 'NotExecuted' })
+              "### $tree tests: $($counters.total) total, $($skipped.Count) skipped" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+              foreach ($test in $skipped) { "- Skipped: $($test.testName)" | Out-File $env:GITHUB_STEP_SUMMARY -Append }
+            } finally {
+              Pop-Location
+            }
+          }
+
+      - name: Validate Dataverse package framework
+        shell: pwsh
+        working-directory: current
+        run: |
+          dotnet pack src/assemblies/SparkCode.API/SparkCode.API.csproj --configuration Release --no-restore --no-build
+          if ($LASTEXITCODE -ne 0) { throw 'SparkCode.API packaging failed.' }
+          ./.github/scripts/verify-api-package.ps1 -ProjectPath src/assemblies/SparkCode.API/SparkCode.API.csproj -PackageDirectory src/assemblies/SparkCode.API/bin/Release
+
+      - name: Compare baseline and patch coverage
+        shell: pwsh
+        working-directory: current
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python .github/scripts/coverage_gate.py --base-report "$env:GITHUB_WORKSPACE/results/baseline/coverage.xml" --current-report "$env:GITHUB_WORKSPACE/results/current/coverage.xml" --base-sha "$env:BASE_SHA" --repo .
+          if ($LASTEXITCODE -ne 0) { throw 'Coverage regression check failed.' }
+
+      - name: Upload test and coverage results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: disconnected-test-results
+          path: results/
+          if-no-files-found: warn
+          retention-days: 30
