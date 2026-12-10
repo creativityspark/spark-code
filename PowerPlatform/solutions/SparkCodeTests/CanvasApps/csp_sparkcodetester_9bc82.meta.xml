@@ -28,8 +28,8 @@
   <IsCustomizable>1</IsCustomizable>
   <CodeAppPackageUris>
     <CodeAppPackageUri>/CanvasApps/csp_sparkcodetester_9bc82_CodeAppPackages/index.html_ContentType_text/html</CodeAppPackageUri>
-    <CodeAppPackageUri>/CanvasApps/csp_sparkcodetester_9bc82_CodeAppPackages/assets/index-5EoGJPpG.css_ContentType_text/css</CodeAppPackageUri>
-    <CodeAppPackageUri>/CanvasApps/csp_sparkcodetester_9bc82_CodeAppPackages/assets/index-DGRR6zFy.js_ContentType_application/javascript</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/csp_sparkcodetester_9bc82_CodeAppPackages/assets/index-CatFeP-L.css_ContentType_text/css</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/csp_sparkcodetester_9bc82_CodeAppPackages/assets/index-BSC_ZhBa.js_ContentType_application/javascript</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/csp_sparkcodetester_9bc82_CodeAppPackages/spark-code.svg_ContentType_image/svg+xml</CodeAppPackageUri>
   </CodeAppPackageUris>
 </CanvasApp>
