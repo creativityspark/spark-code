@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26104.157" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26104.157" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26111.00159">
+<ImportExportXml version="9.2.26111.159" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26111.159" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26111.00159">
   <SolutionManifest>
     <UniqueName>SparkCode</UniqueName>
     <LocalizedNames>
@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Custom APIs and other code for Power Apps, Dataverse and Dynamics 365" languagecode="1033" />
     </Descriptions>
-    <Version>1.0.0.44</Version>
+    <Version>1.0.0.46</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>CreativitySpark</UniqueName>
