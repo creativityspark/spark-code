@@ -133,6 +133,14 @@ Take a look at this section if you want to contribute to this repository.
 
 Before adding a test, classify its external dependencies and put it in the appropriate suite. Shared test support must not introduce an implicit live connection into `SparkCode.Tests`.
 
+### Pull request validation
+
+PRs changing `src/assemblies/**` run **PR assemblies validation / Disconnected tests and package** on Windows without Dataverse credentials. It restores and builds the solution, runs all `SparkCode.Tests` tests, retains TRX and Cobertura reports, and checks the `SparkCode.API` package framework and assembly layout to prevent the regression in [#13](https://github.com/creativityspark/spark-code/issues/13). Skipped tests are listed in the job summary and should be reviewed. A static check catches common live-service references, but does not replace review of test dependencies.
+
+Coverage of the `SparkCode` core assembly is collected with the same Release configuration for the PR merge commit and its exact target-branch commit (the `main` baseline for PRs targeting `main`). Aggregate production line coverage must not decrease; at least 80% of changed executable production lines must be covered. Generated files and test assemblies are excluded. The summary shows both rates, their delta, and uncovered changed lines; missing or invalid coverage fails the check. The baseline is rebuilt rather than taken from an artifact supplied by the PR.
+
+Before making the job required in branch protection, verify the collector and gate on `windows-latest` against an assembly-changing PR. A path-filtered workflow can remain pending for unrelated PRs if configured as a required check; branch protection or rulesets must account for that GitHub behavior. Repository administrators must configure branch protection separately. The existing manually dispatched **Build and Test SparkCode Assemblies** workflow runs `SparkCode.API.Tests` against the protected `Dev` Dataverse environment; it is separate from the credential-free PR check.
+
 ## Architecture
 
 The main goal of the architecture used in this solution is to maximize simplicity and reusability, allowing every custom API to be used in as many places as possible.
