@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26111.159" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26111.159" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26111.00159">
+<ImportExportXml version="9.2.26112.164" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26112.164" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26112.00164">
   <SolutionManifest>
     <UniqueName>SparkCodeTests</UniqueName>
     <LocalizedNames>
       <LocalizedName description="Spark Code Tests" languagecode="1033" />
     </LocalizedNames>
     <Descriptions />
-    <Version>1.0.0.10</Version>
+    <Version>1.0.0.11</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>CreativitySpark</UniqueName>

@@ -1,0 +1,18 @@
+<customapi uniquename="csp_Pdf_RotatePage">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Applies a clockwise correction to a single-page Base64 PDF.">
+    <label description="Applies a clockwise correction to a single-page Base64 PDF." languagecode="1033" />
+  </description>
+  <displayname default="Rotate PDF Page">
+    <label description="Rotate PDF Page" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>Pdf.RotatePage</name>
+  <plugintypeid>
+    <plugintypeexportkey>3EE78B62A4E88E099353F8C11949687F023080C93355AC6E159307FA79301951</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>1</workflowsdkstepenabled>
+</customapi>
