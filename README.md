@@ -118,6 +118,10 @@ Take a look at this section if you want to contribute to this repository.
 `[System.Environment]::SetEnvironmentVariable('DATAVERSE_CONNECTION_STRING_SPARK_CODE', 'AuthType=ClientSecret;Url=https://url.crm.dynamics.com;AppId=XXX;ClientSecret=YYY', 'User')`
 -- Run the SparkCode.APIRegistrationTool to register the APIs in your target Dataverse environment.
 
+## PDF page rotation
+
+`csp_Pdf_RotatePage` takes `InputPdf` (single-page PDF in Base64) and `ClockwiseDegrees` (0, 90, 180 or 270). It returns the PDF in `Results`. The API registration tool reads this contract from the assembly documentation. In Arbol de los Suenos, the orientation decision is supplied by AI Builder in Power Automate.
+
 ## Test
 
 - Restore the solution's packages with `nuget restore ./src/assemblies/SparkCode.sln`. The test projects target .NET Framework 4.6.2 and require its targeting pack and a compatible test runtime.
