@@ -104,6 +104,54 @@ namespace SparkCode.Tests.Pdf
             Assert.Equal("pageFrom", exception.ParamName);
         }
 
+        [Theory]
+        [InlineData(90, 90)]
+        [InlineData(180, 180)]
+        [InlineData(270, 270)]
+        public void RotatePage_PersistsClockwiseRotation(int correction, int expected)
+        {
+            string original = PdfTestDocument.CreatePageRangeTestPdf(1);
+            string rotated = SparkCode.Pdf.ExtractPages.RotatePage(original, correction);
+
+            using (var document = PdfReader.Open(
+                new MemoryStream(Convert.FromBase64String(rotated)),
+                PdfDocumentOpenMode.ReadOnly))
+            {
+                Assert.Equal(1, document.PageCount);
+                Assert.Equal(expected, document.Pages[0].Rotate);
+            }
+        }
+
+        [Fact]
+        public void RotatePage_ComposesWithExistingRotationAndWraps()
+        {
+            string original = PdfTestDocument.CreatePageRangeTestPdf(1);
+            string rotated = SparkCode.Pdf.ExtractPages.RotatePage(original, 270);
+            string corrected = SparkCode.Pdf.ExtractPages.RotatePage(rotated, 90);
+
+            using (var document = PdfReader.Open(
+                new MemoryStream(Convert.FromBase64String(corrected)),
+                PdfDocumentOpenMode.ReadOnly))
+            {
+                Assert.Equal(0, document.Pages[0].Rotate);
+            }
+        }
+
+        [Fact]
+        public void RotatePage_ZeroPreservesOriginalBytes()
+        {
+            string original = PdfTestDocument.CreatePageRangeTestPdf(1);
+            Assert.Equal(original, SparkCode.Pdf.ExtractPages.RotatePage(original, 0));
+        }
+
+        [Fact]
+        public void RotatePage_RejectsInvalidAngleAndMultiplePages()
+        {
+            string original = PdfTestDocument.CreatePageRangeTestPdf(2);
+            Assert.Throws<ArgumentOutOfRangeException>(() => SparkCode.Pdf.ExtractPages.RotatePage(original, 45));
+            Assert.Throws<ArgumentException>(() => SparkCode.Pdf.ExtractPages.RotatePage(original, 90));
+        }
+
         private static int GetPageCount(string pdfBase64)
         {
             using (var document = PdfReader.Open(

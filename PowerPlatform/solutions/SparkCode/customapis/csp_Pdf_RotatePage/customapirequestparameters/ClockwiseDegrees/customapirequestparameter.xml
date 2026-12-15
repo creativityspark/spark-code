@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="ClockwiseDegrees">
+  <description default="Clockwise correction of 0, 90, 180 or 270 degrees.">
+    <label description="Clockwise correction of 0, 90, 180 or 270 degrees." languagecode="1033" />
+  </description>
+  <displayname default="ClockwiseDegrees">
+    <label description="ClockwiseDegrees" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>0</isoptional>
+  <name>Pdf.RotatePage-in-ClockwiseDegrees</name>
+  <type>7</type>
+</customapirequestparameter>

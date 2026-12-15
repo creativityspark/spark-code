@@ -25,6 +25,22 @@ namespace SparkCode.Pdf
         /// </exception>
         public static string Extract(string inputPdf, int pageFrom, int pageTo)
         {
+            return Extract(inputPdf, pageFrom, pageTo, null);
+        }
+
+        /// <summary>Rotates a single-page Base64 PDF clockwise by a quarter-turn increment.</summary>
+        public static string RotatePage(string inputPdf, int clockwiseDegrees)
+        {
+            if (clockwiseDegrees < 0 || clockwiseDegrees >= 360 || clockwiseDegrees % 90 != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(clockwiseDegrees), "Use 0, 90, 180, or 270 degrees.");
+            }
+
+            return Extract(inputPdf, 1, 1, clockwiseDegrees);
+        }
+
+        private static string Extract(string inputPdf, int pageFrom, int pageTo, int? clockwiseDegrees)
+        {
             if (string.IsNullOrWhiteSpace(inputPdf))
             {
                 throw new ArgumentException("The PDF Base64 input is required.", nameof(inputPdf));
@@ -77,11 +93,25 @@ namespace SparkCode.Pdf
                         $"PageTo must not exceed the PDF page count ({sourceDocument.PageCount}).");
                 }
 
+                if (clockwiseDegrees.HasValue && sourceDocument.PageCount != 1)
+                {
+                    throw new ArgumentException("Rotation requires exactly one PDF page.", nameof(inputPdf));
+                }
+
+                if (clockwiseDegrees == 0)
+                {
+                    return inputPdf;
+                }
+
                 using (var resultDocument = new PdfDocument())
                 {
                     for (int pageIndex = pageFrom - 1; pageIndex < pageTo; pageIndex++)
                     {
-                        resultDocument.AddPage(sourceDocument.Pages[pageIndex]);
+                        var page = resultDocument.AddPage(sourceDocument.Pages[pageIndex]);
+                        if (clockwiseDegrees.HasValue)
+                        {
+                            page.Rotate = ((page.Rotate + clockwiseDegrees.Value) % 360 + 360) % 360;
+                        }
                     }
 
                     using (var resultStream = new MemoryStream())
